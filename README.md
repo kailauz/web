@@ -19,4 +19,4 @@ yarn dev
 yarn build
 ```
 
-Лист ожидания пишет в Supabase через серверный ключ `SUPABASE_SERVICE_ROLE_KEY`. Переменные окружения задаются в настройках проекта на Vercel. Причины отказа записи видны в логах Vercel по событиям `waitlist.*`.
+Лист ожидания лежит в Supabase приложения (v2): таблица `waitlist`, функции `waitlist_count` и `consume_rate_limit`. Сайт ходит туда серверным ключом: `SUPABASE_URL` и `SUPABASE_SERVICE_ROLE_KEY` от v2. Переменные окружения задаются в настройках проекта на Vercel. Причины отказа записи видны в логах Vercel по событиям `waitlist.*`.
