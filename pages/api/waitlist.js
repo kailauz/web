@@ -2,31 +2,12 @@ import { createHmac } from 'crypto';
 import { isIP } from 'net';
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  process.env.SUPABASE_PUBLISHABLE_KEY ||
-  process.env.SUPABASE_ANON_KEY;
+const supabaseUrl = process.env.SUPABASE_URL;
 
-let supabase;
 let writer;
 
-function getSupabase() {
-  if (!supabaseUrl || !supabaseKey) return null;
-  if (!supabase) {
-    supabase = createClient(supabaseUrl, supabaseKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-    });
-  }
-  return supabase;
-}
-
-// Writes use the existing private server-side Supabase credential. Never expose it
-// through NEXT_PUBLIC variables; missing deployment configuration fails closed.
+// The waitlist lives in the app's Supabase (v2) and is reached only with its private server-side key. Never expose
+// the key through NEXT_PUBLIC variables; missing deployment configuration fails closed.
 function getWaitlistWriter() {
   const privateKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !privateKey) return null;
@@ -57,9 +38,8 @@ async function checkWaitlistLimit(client, req, email) {
     { value: `waitlist:sign_up:principal:${email}`, limit: principalLimit },
   ]) {
     const key = createHmac('sha256', pepper).update(bucket.value).digest('hex');
-    const { data, error } = await client.rpc('consume_auth_rate_limit', {
-      p_action: 'waitlist_sign_up', p_bucket_key: key,
-      p_limit: bucket.limit, p_window_seconds: windowSeconds,
+    const { data, error } = await client.rpc('consume_rate_limit', {
+      p_key: key, p_limit: bucket.limit, p_window_seconds: windowSeconds,
     });
     const result = Array.isArray(data) ? data[0] : null;
     if (error || !result || typeof result.allowed !== 'boolean') return { unavailable: `rpc:${error?.code || error?.message || 'empty'}` };
@@ -72,7 +52,7 @@ async function checkWaitlistLimit(client, req, email) {
 }
 
 async function readWaitlistCount(client) {
-  const { data, error } = await client.rpc('get_landing_waitlist_count');
+  const { data, error } = await client.rpc('waitlist_count');
   if (error) return null;
 
   const count = Number(data);
@@ -112,7 +92,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
-    const client = getSupabase();
+    const client = getWaitlistWriter();
     if (!client) return res.status(500).json({ error: 'Supabase env is missing' });
 
     const count = await readWaitlistCount(client);
@@ -149,8 +129,6 @@ export default async function handler(req, res) {
     return respond(400, 'consent', { error: 'Consent is required' });
   }
 
-  const client = getSupabase();
-  if (!client) return respond(500, 'unavailable', { error: 'Supabase env is missing' });
   const writeClient = getWaitlistWriter();
   if (!writeClient) {
     console.error(JSON.stringify({ event: 'waitlist.unavailable', reason: 'service_role_key_missing' }));
@@ -167,11 +145,11 @@ export default async function handler(req, res) {
   }
 
   const campaign = readCampaignSource(req);
-  const { error } = await writeClient.from('landing_waitlist').insert({
+  const { error } = await writeClient.from('waitlist').insert({
     email,
     locale,
     source: campaign || String(req.body.source || 'landing').trim().slice(0, 100) || 'landing',
-    consent_email_marketing: true,
+    consent_marketing: true,
     consent_at: new Date().toISOString(),
     user_agent: String(req.headers['user-agent'] || '').slice(0, 1000) || null,
   });
@@ -182,6 +160,6 @@ export default async function handler(req, res) {
   }
 
   if (!error) console.info(JSON.stringify({ event: 'waitlist.signup', source: campaign || 'landing', locale }));
-  const count = nativeForm ? null : await readWaitlistCount(client);
+  const count = nativeForm ? null : await readWaitlistCount(writeClient);
   return respond(200, 'success', { ok: true, ...(count === null ? {} : { count }) });
 }
