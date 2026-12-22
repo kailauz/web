@@ -17,7 +17,10 @@
 .intro { margin: 0 0 36px; color: var(--secondary); font-size: 17px; line-height: 1.75; }
 .section { margin-bottom: 28px; }
 .section h2 { margin: 0 0 10px; color: var(--plum); font: 400 22px/1.4 var(--editorial-font); }
-.section p { margin: 0; color: var(--secondary); font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
+.section p, .section ul { margin: 0; color: var(--secondary); font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
+.section ul { padding-left: 20px; list-style: disc; }
+.section p + p, .section ul + p { margin-top: 12px; }
+.section strong { font-weight: 600; }
 .contact { color: var(--plum); font-size: 14px; line-height: 1.8; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 520px) {
   .wrap { width: calc(100% - 32px); }

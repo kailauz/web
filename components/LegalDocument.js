@@ -4,8 +4,24 @@ import Image from 'next/image';
 
 import styles from '../styles/LegalDocument.module.css';
 
+const SUPPORT_EMAIL = 'support@kailauz.com';
+
+const inline = (text) => text.split('**').map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part));
+
+/** Section text: a line is a paragraph, a line that starts with «- » is a list item, **…** is bold. */
+function Body({ text }) {
+  const blocks = [];
+  for (const line of text.split('\n').filter(Boolean)) {
+    if (!line.startsWith('- ')) blocks.push(line);
+    else if (Array.isArray(blocks.at(-1))) blocks.at(-1).push(line.slice(2));
+    else blocks.push([line.slice(2)]);
+  }
+  return blocks.map((block, index) => (Array.isArray(block)
+    ? <ul key={index}>{block.map((item) => <li key={item}>{inline(item)}</li>)}</ul>
+    : <p key={index}>{inline(block)}</p>));
+}
+
 export default function LegalDocument({ copy, lang, slug }) {
-  const supportEmail = process.env.KAILAUZ_SUPPORT_EMAIL;
   const ru = `https://www.kailauz.com/${slug}`;
   const en = `https://www.kailauz.com/en/${slug}`;
   const home = lang === 'en' ? '/en' : '/';
@@ -36,10 +52,10 @@ export default function LegalDocument({ copy, lang, slug }) {
             {copy.sections.map((section) => (
               <section key={section.title} className={styles.section}>
                 <h2>{section.title}</h2>
-                <p>{section.body}</p>
+                <Body text={section.body} />
               </section>
             ))}
-            {supportEmail && <a className={styles.contact} href={`mailto:${encodeURIComponent(supportEmail).replace('%40', '@')}`}>{supportEmail}</a>}
+            <a className={styles.contact} href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
           </article>
         </div>
       </main>

@@ -50,7 +50,7 @@ const copy = {
     calendarLabels: ['книг за месяц', 'страниц', 'дней чтения'],
     weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
     importLabel: 'Перенос библиотеки',
-    importMethods: ['LiveLib', 'Goodreads', 'StoryGraph', 'Таблица'],
+    importMethods: ['Goodreads', 'StoryGraph', 'Таблица'],
     achievementsLabel: 'Дневник достижений',
     signupTitle: 'Ранний доступ к',
     signupAccent: 'Kailauz',
@@ -81,7 +81,7 @@ const copy = {
     calendarLabels: ['books this month', 'pages', 'reading days'],
     weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
     importLabel: 'Import your library',
-    importMethods: ['LiveLib', 'Goodreads', 'StoryGraph', 'Spreadsheet'],
+    importMethods: ['Goodreads', 'StoryGraph', 'Spreadsheet'],
     achievementsLabel: 'Achievement journal',
     signupTitle: 'Early access to',
     signupAccent: 'Kailauz',
@@ -296,7 +296,7 @@ export default function LandingSections({ lang, children }) {
                   </div>
                   <ul className={styles.importMethods}>
                     {t.importMethods.map((method, index) => (
-                      <li key={method}><span aria-hidden="true">{['L', 'G', 'S', '≡'][index]}</span>{method}</li>
+                      <li key={method}><span aria-hidden="true">{['G', 'S', '≡'][index]}</span>{method}</li>
                     ))}
                   </ul>
                 </article>

@@ -528,9 +528,8 @@
   font-size: 9px;
   font-weight: 700;
 }
-.importMethods li:nth-child(1) > span { background: #CE4E20; }
-.importMethods li:nth-child(2) > span { background: #7B5B3A; }
-.importMethods li:nth-child(3) > span { background: #1E8278; }
+.importMethods li:nth-child(1) > span { background: #7B5B3A; }
+.importMethods li:nth-child(2) > span { background: #1E8278; }
 
 .achievements { justify-content: center; }
 .stampList {
