@@ -4,7 +4,7 @@ const copy = {
   "ru": {
     "title": "Политика конфиденциальности",
     "back": "На главную",
-    "updated": "Последнее обновление: 22 декабря 2026",
+    "updated": "Последнее обновление: 23 декабря 2026",
     "intro": "Здесь описано, какие данные собирает Kailauz, зачем они нужны, кто их получает и как ими управлять. Политика действует для приложения Kailauz, сайта kailauz.com и поддержки.",
     "sections": [
       {
@@ -13,7 +13,7 @@ const copy = {
       },
       {
         "title": "2. Какие данные мы собираем",
-        "body": "**Аккаунт**\n- Почта, имя и пароль. Пароль хранится в защищённом виде, мы его не видим.\n- Если вы входите через Apple или Google, мы получаем от них идентификатор, почту и данные профиля, например имя.\n- Язык, часовой пояс и, если вы их указали, пол, ник и текст «О себе».\n\n**Чтение**\n- Книги, полки, статусы, оценки, отзывы, заметки, цитаты, даты и прогресс.\n- Цели, план чтения, оформление дневника, в том числе ваше фото для фона, и достижения.\n- Подборки, ваши запросы к ним и реакции на книги.\n\n**Импорт**\n- Файлы, текст, фото и штрихкоды, которые вы отправили сами.\n\n**Покупки**\n- Номер покупки, тариф, статус и срок подписки. Оплату принимает App Store или Google Play, данные карты мы не получаем.\n\n**Поддержка и жалобы**\n- Обращения, снимок экрана, если вы его приложили, и переписка. К сообщению об ошибке приложение добавляет раздел, свою версию, версию системы и язык.\n- Жалобы на профили, полки, отзывы и книги, а также список тех, кого вы заблокировали.\n\n**Технические данные**\n- IP-адрес и время запросов.\n- Некоторые действия в приложении, например изменение библиотеки или отправка карточки. По ним считаются достижения.\n\n**Сайт**\n- Если вы подписались на новости: почта, язык, источник, согласие с датой и сведения о браузере.\n- Статистика посещений.\n\nДля аккаунта обязательны почта и имя: без них сервис не сможет работать. Остальное вы указываете по желанию."
+        "body": "**Аккаунт**\n- Почта, имя и пароль. Пароль хранится в защищённом виде, мы его не видим.\n- Если вы входите через Apple или Google, мы получаем от них идентификатор, почту и данные профиля, например имя.\n- Язык, часовой пояс и, если вы их указали, пол, ник и текст «О себе».\n\n**Чтение**\n- Книги, полки, статусы, оценки, отзывы, заметки, цитаты, даты и прогресс.\n- Цели, план чтения, оформление дневника, в том числе ваше фото для фона, и достижения.\n- Подборки, ваши запросы к ним и реакции на книги.\n\n**Импорт**\n- Файлы, текст, фото и штрихкоды, которые вы отправили сами.\n\n**Покупки**\n- Номер покупки, тариф, статус и срок подписки. Оплату принимает App Store или Google Play, данные карты мы не получаем.\n\n**Поддержка и жалобы**\n- Обращения, снимок экрана, если вы его приложили, и переписка. К сообщению об ошибке приложение добавляет раздел, свою версию, версию системы и язык.\n- Жалобы на профили, полки, отзывы и книги, а также список тех, кого вы заблокировали.\n\n**Подписки**\n- На кого вы подписаны, кто подписан на вас, и запросы на подписку.\n\n**Технические данные**\n- IP-адрес и время запросов.\n- Некоторые действия в приложении, например изменение библиотеки или отправка карточки. По ним считаются достижения.\n\n**Сайт**\n- Если вы подписались на новости: почта, язык, источник, согласие с датой и сведения о браузере.\n- Статистика посещений.\n\nДля аккаунта обязательны почта и имя: без них сервис не сможет работать. Остальное вы указываете по желанию."
       },
       {
         "title": "3. Зачем нужны данные",
@@ -25,7 +25,7 @@ const copy = {
       },
       {
         "title": "5. Что видят другие",
-        "body": "Новый профиль скрыт. Если вы включите «Показывать профиль», другие пользователи увидят:\n- имя, ник, аватар и «О себе»;\n- читательский архетип и значок бета-тестера;\n- ваши полки с книгами и отзывы с оценкой книги, в том числе в ленте и поиске.\n\nЗаметки, цитаты, даты и прогресс чтения другим не показываются. Профиль можно снова скрыть в любой момент.\n\nКнига, которую вы добавили вручную, попадает с обложкой в общий каталог. Кто её добавил, другим не показывается."
+        "body": "Новый профиль скрыт. Его видят только подписчики, которых вы одобрили. Если вы включите «Показывать профиль», его увидят все пользователи. В профиле видны:\n- имя, ник, аватар и «О себе»;\n- читательский архетип и значок бета-тестера;\n- ваши полки с книгами и отзывы с оценкой книги, в том числе в ленте и поиске;\n- число подписчиков. Списки подписчиков и подписок видите только вы.\n\nИмя и ник скрытого профиля видят и те, кого вы не одобрили: тот, кто ввёл в поиске ваш точный ник, тот, кому вы отправили запрос на подписку, и тот, на кого вы подписаны.\n\nЗаметки, цитаты, даты и прогресс чтения другим не показываются. Профиль можно снова скрыть в любой момент. Прежние подписчики останутся, любого из них можно убрать.\n\nКнига, которую вы добавили вручную, попадает с обложкой в общий каталог. Кто её добавил, другим не показывается."
       },
       {
         "title": "6. Кто получает данные",
@@ -64,7 +64,7 @@ const copy = {
   "en": {
     "title": "Privacy Policy",
     "back": "Back to home",
-    "updated": "Last updated: December 22, 2026",
+    "updated": "Last updated: December 23, 2026",
     "intro": "This policy explains what data Kailauz collects, why we need it, who receives it and how you can control it. It covers the Kailauz app, the website kailauz.com and support.",
     "sections": [
       {
@@ -73,7 +73,7 @@ const copy = {
       },
       {
         "title": "2. What we collect",
-        "body": "**Account**\n- Your email, name and password. The password is stored in protected form, and we never see it.\n- If you sign in with Apple or Google, we receive an identifier, an email and profile details such as your name.\n- Your language, time zone and, if you provide them, gender, handle and bio.\n\n**Reading**\n- Books, shelves, statuses, ratings, reviews, notes, quotes, dates and progress.\n- Goals, reading plan, diary design, including your own background photo, and achievements.\n- Picks, your requests for them and your reactions to books.\n\n**Import**\n- Files, text, photos and barcodes you submit.\n\n**Purchases**\n- Purchase number, plan, status and expiry date of a subscription. The App Store or Google Play takes the payment, and we do not receive your card details.\n\n**Support and reports**\n- Your requests, a screenshot if you attach one, and our correspondence. The app adds the section, its version, the system version and the language to a bug report.\n- Reports about profiles, shelves, reviews and books, and the list of readers you have blocked.\n\n**Technical data**\n- IP address and time of requests.\n- Some actions in the app, such as changing your library or sharing a card. They are used to count achievements.\n\n**Website**\n- If you subscribe to news: your email, language, source, consent with its date, and browser information.\n- Visit statistics.\n\nAn email and a name are required for an account: the service cannot work without them. Everything else is optional."
+        "body": "**Account**\n- Your email, name and password. The password is stored in protected form, and we never see it.\n- If you sign in with Apple or Google, we receive an identifier, an email and profile details such as your name.\n- Your language, time zone and, if you provide them, gender, handle and bio.\n\n**Reading**\n- Books, shelves, statuses, ratings, reviews, notes, quotes, dates and progress.\n- Goals, reading plan, diary design, including your own background photo, and achievements.\n- Picks, your requests for them and your reactions to books.\n\n**Import**\n- Files, text, photos and barcodes you submit.\n\n**Purchases**\n- Purchase number, plan, status and expiry date of a subscription. The App Store or Google Play takes the payment, and we do not receive your card details.\n\n**Support and reports**\n- Your requests, a screenshot if you attach one, and our correspondence. The app adds the section, its version, the system version and the language to a bug report.\n- Reports about profiles, shelves, reviews and books, and the list of readers you have blocked.\n\n**Follows**\n- Whom you follow, who follows you, and follow requests.\n\n**Technical data**\n- IP address and time of requests.\n- Some actions in the app, such as changing your library or sharing a card. They are used to count achievements.\n\n**Website**\n- If you subscribe to news: your email, language, source, consent with its date, and browser information.\n- Visit statistics.\n\nAn email and a name are required for an account: the service cannot work without them. Everything else is optional."
       },
       {
         "title": "3. Why we use data",
@@ -85,7 +85,7 @@ const copy = {
       },
       {
         "title": "5. What others can see",
-        "body": "A new profile is hidden. If you turn on “Show profile”, other users will see:\n- your name, handle, avatar and bio;\n- your reader archetype and beta tester badge;\n- your shelves with their books and your reviews with your rating of the book, including in the feed and search.\n\nNotes, quotes, dates and reading progress are not shown to others. You can hide your profile again at any time.\n\nA book you add by hand joins the shared catalog with its cover. Others are not shown who added it."
+        "body": "A new profile is hidden. Only followers you approved can see it. If you turn on “Show profile”, all users will see it. A profile shows:\n- your name, handle, avatar and bio;\n- your reader archetype and beta tester badge;\n- your shelves with their books and your reviews with your rating of the book, including in the feed and search;\n- the number of your followers. Only you see the lists of your followers and of the people you follow.\n\nThe name and handle of a hidden profile are also seen by people you have not approved: someone who searches for your exact handle, someone you sent a follow request to, and someone you follow.\n\nNotes, quotes, dates and reading progress are not shown to others. You can hide your profile again at any time. Your existing followers stay, and you can remove any of them.\n\nA book you add by hand joins the shared catalog with its cover. Others are not shown who added it."
       },
       {
         "title": "6. Who receives data",
