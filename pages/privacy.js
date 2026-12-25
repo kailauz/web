@@ -4,7 +4,7 @@ const copy = {
   "ru": {
     "title": "Политика конфиденциальности",
     "back": "На главную",
-    "updated": "Последнее обновление: 24 декабря 2026",
+    "updated": "Последнее обновление: 25 декабря 2026",
     "intro": "Здесь описано, какие данные собирает Kailauz, зачем они нужны, кто их получает и как ими управлять. Политика действует для приложения Kailauz, сайта kailauz.com и поддержки.",
     "sections": [
       {
@@ -29,7 +29,7 @@ const copy = {
       },
       {
         "title": "6. Кто получает данные",
-        "body": "Мы не продаём ваши данные. Их получают только те, кто нужен для работы сервиса:\n- компании, которые дают нам серверы, базу данных, хранение файлов, отправку писем и статистику сайта;\n- OpenAI — для распознавания импорта и ИИ-подборок, с вашего согласия;\n- Apple и Google — если вы входите через них или покупаете подписку. Apple ещё доставляет уведомления и получает их текст: в нём может быть имя читателя или название достижения;\n- каталоги книг: им уходит только запрос или данные книги. Обложка может загрузиться прямо из каталога, тогда он видит ваш IP-адрес.\n\nМы требуем, чтобы они защищали данные не хуже, чем обещано в этой политике. Ещё мы можем передать данные, если этого требует закон."
+        "body": "Мы не продаём ваши данные. Их получают только те, кто нужен для работы сервиса:\n- компании, которые дают нам серверы, базу данных, хранение файлов, отправку писем и статистику сайта;\n- OpenAI — для распознавания импорта и ИИ-подборок, с вашего согласия;\n- Apple и Google — если вы входите через них или покупаете подписку. Apple и Google ещё доставляют уведомления и получают их текст: в нём может быть имя читателя или название достижения;\n- каталоги книг: им уходит только запрос или данные книги. Обложка может загрузиться прямо из каталога, тогда он видит ваш IP-адрес.\n\nМы требуем, чтобы они защищали данные не хуже, чем обещано в этой политике. Ещё мы можем передать данные, если этого требует закон."
       },
       {
         "title": "7. Где обрабатываются данные",
@@ -45,7 +45,7 @@ const copy = {
       },
       {
         "title": "10. Как управлять данными",
-        "body": "- **Исправить:** в профиле и настройках.\n- **Скачать:** «Настройки → Экспорт истории».\n- **Скрыть профиль, отозвать согласие на ИИ и помощь другим читателям:** в настройках.\n- **Выключить уведомления:** в настройках iPhone.\n- **Отписаться от новостей:** напишите на support@kailauz.com. Отпишем не позднее чем за 7 рабочих дней.\n- **Удалить аккаунт:** «Настройки → Удалить аккаунт». Если войти не получается, напишите нам с почты аккаунта.\n\nПосле удаления доступ закрывается сразу, и 30 дней аккаунт можно восстановить. Потом мы удаляем аккаунт, библиотеку, отзывы, фото, обращения и записи о подписке. Книги, добавленные вручную, остаются в каталоге без связи с вами. Подписку в App Store или Google Play и новости сайта нужно отменить отдельно."
+        "body": "- **Исправить:** в профиле и настройках.\n- **Скачать:** «Настройки → Экспорт истории».\n- **Скрыть профиль, отозвать согласие на ИИ и помощь другим читателям:** в настройках.\n- **Выключить уведомления:** в настройках телефона.\n- **Отписаться от новостей:** напишите на support@kailauz.com. Отпишем не позднее чем за 7 рабочих дней.\n- **Удалить аккаунт:** «Настройки → Удалить аккаунт». Если войти не получается, напишите нам с почты аккаунта.\n\nПосле удаления доступ закрывается сразу, и 30 дней аккаунт можно восстановить. Потом мы удаляем аккаунт, библиотеку, отзывы, фото, обращения и записи о подписке. Книги, добавленные вручную, остаются в каталоге без связи с вами. Подписку в App Store или Google Play и новости сайта нужно отменить отдельно."
       },
       {
         "title": "11. Ваши права",
@@ -64,7 +64,7 @@ const copy = {
   "en": {
     "title": "Privacy Policy",
     "back": "Back to home",
-    "updated": "Last updated: December 24, 2026",
+    "updated": "Last updated: December 25, 2026",
     "intro": "This policy explains what data Kailauz collects, why we need it, who receives it and how you can control it. It covers the Kailauz app, the website kailauz.com and support.",
     "sections": [
       {
@@ -89,7 +89,7 @@ const copy = {
       },
       {
         "title": "6. Who receives data",
-        "body": "We do not sell your data. Only those needed to run the service receive it:\n- companies that provide our servers, database, file storage, email delivery and website statistics;\n- OpenAI: for import recognition and AI picks, with your consent;\n- Apple and Google: if you sign in with them or buy a subscription. Apple also delivers notifications and receives their text, which may contain a reader’s name or the name of an achievement;\n- book catalogs: they receive only the search text or book details. A cover may load directly from a catalog, which then sees your IP address.\n\nWe require them to protect data at least as well as this policy promises. We may also share data if the law requires it."
+        "body": "We do not sell your data. Only those needed to run the service receive it:\n- companies that provide our servers, database, file storage, email delivery and website statistics;\n- OpenAI: for import recognition and AI picks, with your consent;\n- Apple and Google: if you sign in with them or buy a subscription. Apple and Google also deliver notifications and receive their text, which may contain a reader’s name or the name of an achievement;\n- book catalogs: they receive only the search text or book details. A cover may load directly from a catalog, which then sees your IP address.\n\nWe require them to protect data at least as well as this policy promises. We may also share data if the law requires it."
       },
       {
         "title": "7. Where data is processed",
@@ -105,7 +105,7 @@ const copy = {
       },
       {
         "title": "10. How to control your data",
-        "body": "- **Correct it:** in your profile and settings.\n- **Download it:** Settings → Export history.\n- **Hide your profile, withdraw consent to AI or to helping other readers:** in settings.\n- **Turn off notifications:** in iPhone settings.\n- **Unsubscribe from news:** write to support@kailauz.com. We will unsubscribe you within 7 working days.\n- **Delete your account:** Settings → Delete account. If you cannot sign in, write to us from the account’s email.\n\nAfter deletion, access closes right away, and you can restore the account for 30 days. Then we delete the account, library, reviews, photos, support requests and subscription records. Books you added by hand stay in the catalog without a link to you. Cancel an App Store or Google Play subscription and the website news separately."
+        "body": "- **Correct it:** in your profile and settings.\n- **Download it:** Settings → Export history.\n- **Hide your profile, withdraw consent to AI or to helping other readers:** in settings.\n- **Turn off notifications:** in your phone settings.\n- **Unsubscribe from news:** write to support@kailauz.com. We will unsubscribe you within 7 working days.\n- **Delete your account:** Settings → Delete account. If you cannot sign in, write to us from the account’s email.\n\nAfter deletion, access closes right away, and you can restore the account for 30 days. Then we delete the account, library, reviews, photos, support requests and subscription records. Books you added by hand stay in the catalog without a link to you. Cancel an App Store or Google Play subscription and the website news separately."
       },
       {
         "title": "11. Your rights",
