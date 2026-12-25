@@ -1,0 +1,52 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #16110E;
+  color: #fff;
+  font-family: var(--font-onest), sans-serif;
+}
+.art { position: absolute; inset: 0 0 134px; background: center / cover no-repeat; }
+.art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(20, 14, 10, .88), rgba(20, 14, 10, .6) 34%, rgba(22, 17, 14, 0) 58%, rgba(22, 17, 14, 0) 88%, #16110E);
+}
+
+.header { position: relative; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px; font: 500 15px/20px var(--font-onest), sans-serif; }
+.header a { display: inline-flex; align-items: center; min-height: 44px; }
+.header img { display: block; width: 24px; height: 30px; object-fit: contain; }
+.lang { display: flex; gap: 14px; }
+.lang a { opacity: .6; }
+.lang a[aria-current='page'] { opacity: 1; }
+
+.main { position: relative; flex: 1; display: flex; flex-direction: column; }
+.who { padding: 24px 16px 0; text-align: center; }
+.who h1 { margin: 0; font-size: 32px; font-weight: 600; line-height: 40px; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.who p { margin: 4px 0 0; color: rgba(255, 255, 255, .86); font-size: 15px; line-height: 22px; }
+.who .archetype { margin-top: 12px; color: #fff; font-weight: 600; }
+/* Without a picture the words stand in the middle of the free space. */
+.plain .who { margin: auto 0; padding-top: 0; }
+
+.actions { display: grid; gap: 8px; margin-top: auto; padding: 0 16px max(30px, env(safe-area-inset-bottom)); }
+.plain .actions { margin-top: 0; }
+.actions a { display: flex; align-items: center; justify-content: center; font-weight: 600; line-height: 20px; }
+.actions .download { height: 52px; border-radius: 26px; background: #654B77; font-size: 16px; }
+.actions .open { height: 44px; border-radius: 22px; background: rgba(255, 255, 255, .94); color: #26221F; font-size: 15px; }
+.page a:focus-visible { outline-color: #fff; }
+
+@media (min-width: 900px) {
+  .art { inset: 0 0 0 50%; }
+  .art::after { background: linear-gradient(90deg, #16110E, rgba(22, 17, 14, 0) 45%); }
+  .header { height: 88px; padding: 0 40px; }
+  .main { justify-content: center; width: 480px; padding: 0 0 88px 40px; }
+  .who, .plain .who { margin: 0; padding: 0; text-align: left; }
+  .who h1 { font-size: 44px; line-height: 52px; }
+  .actions, .plain .actions { width: 358px; margin-top: 32px; padding: 0; }
+  /* The app is on the phone only. */
+  .actions .open { display: none; }
+}

@@ -11,6 +11,10 @@ if (existsSync(rootEnvLoaderPath)) {
 const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  async headers() {
+    // Apple reads which links open the app; the file has no extension, so its type is named here.
+    return [{ source: '/.well-known/apple-app-site-association', headers: [{ key: 'Content-Type', value: 'application/json' }] }];
+  },
   async redirects() {
     return ['/', '/privacy', '/terms'].map((source) => ({
       source,

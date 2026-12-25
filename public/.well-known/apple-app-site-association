@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["WLG33V47D3.com.kailauz.app"],
+        "components": [{ "/": "/u/*" }, { "/": "/en/u/*" }]
+      }
+    ]
+  }
+}
