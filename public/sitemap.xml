@@ -38,4 +38,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.kailauz.com/en/terms"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kailauz.com/terms"/>
   </url>
+  <url>
+    <loc>https://www.kailauz.com/delete-account</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.kailauz.com/delete-account"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kailauz.com/en/delete-account"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kailauz.com/delete-account"/>
+  </url>
+  <url>
+    <loc>https://www.kailauz.com/en/delete-account</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://www.kailauz.com/delete-account"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kailauz.com/en/delete-account"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kailauz.com/delete-account"/>
+  </url>
 </urlset>
