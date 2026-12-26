@@ -13,7 +13,20 @@ const nextConfig = {
   reactStrictMode: true,
   async headers() {
     // Apple reads which links open the app; the file has no extension, so its type is named here.
-    return [{ source: '/.well-known/apple-app-site-association', headers: [{ key: 'Content-Type', value: 'application/json' }] }];
+    return [
+      { source: '/.well-known/apple-app-site-association', headers: [{ key: 'Content-Type', value: 'application/json' }] },
+      // The team's pages: out of search, never inside another site, never kept by a shared cache.
+      {
+        source: '/admin/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
+        ],
+      },
+    ];
   },
   async redirects() {
     return ['/', '/privacy', '/terms'].map((source) => ({
