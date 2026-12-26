@@ -56,7 +56,7 @@ export default function Log() {
       <Top title="Журнал" />
       <div className={cx('body')}>
         <section className={cx('pane')}>
-          <Chips wide value={area} onChange={setArea} items={[['all', 'Все'], ['books', 'Книги'], ['readers', 'Читатели'], ['reports', 'Жалобы'], ['tickets', 'Обращения'], ['team', 'Команда']]}>
+          <Chips wide value={area} onChange={setArea} items={[['all', 'Все'], ['books', 'Книги'], ['readers', 'Читатели'], ['reports', 'Жалобы'], ['tickets', 'Обращения'], ['team', 'Команда'], ['service', 'Сервис']]}>
             <span className={cx('grow')} /><Select look="mid" label="Кто" value={who} onChange={setWho} options={[['', 'Все сотрудники'], ...team.map((item) => [item.id, item.name])]} /><Select look="mid" label="Месяц" value={month} onChange={setMonth} options={monthsFrom(since).map((start) => [start.toISOString(), monthName(start)])} />
           </Chips>
           {!page ? <Loading /> : page.items.length ? (

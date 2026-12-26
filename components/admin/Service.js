@@ -1,14 +1,13 @@
 import { useEffect } from 'react';
 import { number } from '../../lib/admin/labels';
-import { useAdmin, useSaving } from '../../lib/admin/store';
+import { useAdmin } from '../../lib/admin/store';
 import { Top } from './Shell';
-import { Badge, Event, Meter, SwitchRow, cx, waitingFor } from './ui';
+import YearRecap from './YearRecap';
+import { Badge, Event, Meter, cx, waitingFor } from './ui';
 
 export default function Service() {
-  const { service, notices, reloadService, reloadNotices } = useAdmin();
-  const [busy, run] = useSaving(reloadNotices);
+  const { service, reloadService } = useAdmin();
   useEffect(() => { reloadService(); }, [reloadService]);
-  const tell = (name, label) => <SwitchRow label={label} on={notices[name]} busy={busy === name} onChange={(on) => { if (!busy) run(name, 'PATCH', 'me/notices', { body: { [name]: on }, done: 'Сохранили' }); }} />;
   const wait = waitingFor(service);
   if (wait) return <><Top title="Сервис" /><div className={cx('scroll')}>{wait}</div></>;
   const title = { padding: '16px 24px 8px' };
@@ -38,9 +37,9 @@ export default function Service() {
             </section>
           </div>
           <div style={{ display: 'grid', gap: 16 }}>
+            <YearRecap style={card} />
             <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 6 }}>Место и лимиты</h2>{service.limits.filter(([id]) => id !== 'google').map(([id, item]) => <Meter key={id} item={item} />)}</section>
             <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 6 }}>Ночные задачи</h2>{service.nightly.map(([name, text, at]) => <Event key={name} title={name} text={text} at={at} />)}</section>
-            <section className={cx('card')} style={{ ...card, display: 'grid', gap: 14 }}><h2 className={cx('h')}>Сообщать мне</h2>{tell('ticket', 'Новое обращение')}{tell('limit', 'Лимит заканчивается')}</section>
           </div>
         </div>
       </div>

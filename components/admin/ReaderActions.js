@@ -57,19 +57,17 @@ export function DeleteReaders({ ids, onClose, onDone }) {
   const paying = people.filter((item) => item.plus?.source === 'store' && item.plus.renews);
   const many = people.length > 1;
   const [reason, setReason] = useState('asked');
-  const [tell, setTell] = useState(true);
   const [typed, setTyped] = useState('');
   const erase = async () => {
-    if (await run('delete', 'POST', 'readers/delete', { body: { ids, reason, tell }, done: 'Закрыли доступ' })) onDone();
+    if (await run('delete', 'POST', 'readers/delete', { body: { ids, reason }, done: 'Закрыли доступ' })) onDone();
   };
   return (
     <Drawer title={many ? `Удалить ${plural(people.length, 'аккаунт', 'аккаунта', 'аккаунтов')}?` : 'Удалить аккаунт?'} pair onClose={onClose}
       footer={<><Button look="white" onClick={onClose}>Отмена</Button><Button look="red" busy={busy !== null} disabled={many && typed.trim() !== String(people.length)} onClick={erase}>{many ? `Удалить ${people.length}` : 'Удалить'}</Button></>}>
       <People people={people} />
       <p>Доступ закроется сразу. 30 дней {many ? 'аккаунты' : 'аккаунт'} можно восстановить, потом книги, отзывы и история удалятся навсегда.</p>
-      {paying.length > 0 && <p className={cx('notice')}>Платная подписка: {names(paying)}. Магазин будет списывать деньги, пока её не отменят в магазине.{tell && ' Напишем об этом.'}</p>}
+      {paying.length > 0 && <p className={cx('notice')}>Платная подписка: {names(paying)}. Магазин будет списывать деньги, пока её не отменят в магазине.</p>}
       <Field label="Причина"><Select look="full" value={reason} onChange={setReason} options={REASONS} /></Field>
-      <SwitchRow label="Сообщить письмом" on={tell} onChange={setTell} />
       {many && <Field label="Впишите число аккаунтов, чтобы подтвердить"><Input value={typed} onChange={setTyped} inputMode="numeric" /></Field>}
     </Drawer>
   );

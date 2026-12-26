@@ -3,7 +3,9 @@ import { api } from '../../lib/admin/api';
 import { plural } from '../../lib/admin/labels';
 import { sourceOf } from '../../lib/admin/shape';
 import { useAdmin, useBook, useSaving } from '../../lib/admin/store';
-import { BookForm, CoverField, DeleteBooks, bookChanges, bookError, editable } from './BookEditor';
+import { DeleteBooks } from './BookEditor';
+import { BookForm, CoverField, bookError, changesOf, editable } from './BookForm';
+import { EditionForm, editionDraft } from './Editions';
 import { Top } from './Shell';
 import { Badge, Button, Chips, Cover, Empty, Loading, Pairs, Person, Switch, cx } from './ui';
 import { WriteDrawer } from './ReaderActions';
@@ -26,7 +28,7 @@ function NewBook({ book, onCompare, onNext }) {
     if (busy) return;
     const error = bookError(draft);
     if (error) { say(error); return; }
-    if (!await run(confirm ? 'confirm' : 'save', 'PATCH', `books/${book.id}`, { body: { ...bookChanges(draft, book), ...(confirm ? { confirm } : {}) }, done: confirm ? 'Подтвердили' : 'Сохранили' })) return;
+    if (!await run(confirm ? 'confirm' : 'save', 'PATCH', `books/${book.id}`, { body: { ...changesOf(draft, editable(book)), ...(confirm ? { confirm } : {}) }, done: confirm ? 'Подтвердили' : 'Сохранили' })) return;
     if (confirm) onNext();
     else setDraft((current) => ({ ...current, picture: undefined }));
   };
@@ -93,12 +95,51 @@ function Proposal({ item, open }) {
         <div className={cx('foot')}><Button busy={busy === 'yes'} disabled={busy !== null || (item.fields.length > 0 && !taken.size)} onClick={() => decide(true)}>Принять</Button><Button look="white" busy={busy === 'no'} disabled={busy !== null} onClick={() => decide(false)}>Отклонить</Button><span className={cx('grow')} /><Button look="white" onClick={() => open(`books/${book.id}`)}>Открыть книгу</Button></div>
       </section>
       <aside className={cx('pane paper pad')}>
-        {by && <div><p className={cx('c t3')} style={{ marginBottom: 8 }}>Кто предложил</p><Person name={by.name} note={item.score || by.handle} /><Button look="white mid full" style={{ marginTop: 16 }} onClick={() => setWriting(true)}>Написать читателю</Button></div>}
+        {by && <Sender by={by} score={item.score} onWrite={() => setWriting(true)} />}
       </aside>
       {writing && <WriteDrawer ids={[by.id]} onClose={() => setWriting(false)} />}
     </>
   );
 }
+
+/** An edition from a reader: corrected in place and taken, or declined. */
+function NewEdition({ item, open }) {
+  const { book: find, reader, reloadBooks, say } = useAdmin();
+  const book = find(item.book);
+  const [busy, run] = useSaving(() => reloadBooks([book.id]));
+  const [draft, setDraft] = useState(() => editionDraft(item.edition));
+  const [writing, setWriting] = useState(false);
+  const id = item.id.slice(1);
+  const by = reader(item.by);
+  const others = book.editions.filter((edition) => edition.id !== id);
+  const decide = (accept) => {
+    const error = accept && bookError(draft);
+    if (error) { say(error); return; }
+    run(accept ? 'yes' : 'no', 'POST', `proposals/${item.id}`, { body: { accept, ...(accept ? { edition: changesOf(draft, editionDraft(item.edition)) } : {}) }, done: accept ? 'Приняли' : 'Отклонили' });
+  };
+  const findCover = () => {
+    const error = bookError(draft);
+    if (error) { say(error); return; }
+    run('cover', 'POST', `editions/${id}/cover`, { body: { isbn: draft.isbn.trim() } });
+  };
+  return (
+    <>
+      <section className={cx('pane')} style={{ overflow: 'hidden' }}>
+        <div className={cx('work')} style={{ gap: 20 }}>
+          <div><h2 className={cx('h')}>Новое издание книги «{book.title}»</h2><p className={cx('t2')} style={{ marginTop: 4 }}>У издания свои обложка, издательство, год, страницы и ISBN. Описание, жанры и серия общие у всей книги.</p></div>
+          <EditionForm draft={draft} set={setDraft} edition={item.edition} large onFind={findCover} finding={busy === 'cover'} />
+        </div>
+        <div className={cx('foot')}><Button busy={busy === 'yes'} disabled={busy !== null} onClick={() => decide(true)}>Принять</Button><Button look="white" busy={busy === 'no'} disabled={busy !== null} onClick={() => decide(false)}>Отклонить</Button><span className={cx('grow')} /><Button look="white" onClick={() => open(`books/${book.id}`)}>Открыть книгу</Button></div>
+      </section>
+      <aside className={cx('pane paper pad')}>
+        {others.length > 0 && <div><p className={cx('c t3')} style={{ marginBottom: 8 }}>Уже есть у книги</p>{others.map((edition) => <div key={edition.id} className={cx('edition')}><Cover src={edition.cover} width={40} /><div style={{ minWidth: 0 }}><p className={cx('b nw')}>{edition.name}</p><p className={cx('s t3 nw')} style={{ marginTop: 4 }}>{edition.note}</p></div></div>)}</div>}
+        {by && <Sender by={by} score={item.score} className={cx(others.length > 0 && 'block')} onWrite={() => setWriting(true)} />}
+      </aside>
+      {writing && <WriteDrawer ids={[by.id]} onClose={() => setWriting(false)} />}
+    </>
+  );
+}
+const Sender = ({ by, score, className, onWrite }) => <div className={className}><p className={cx('c t3')} style={{ marginBottom: 8 }}>Кто предложил</p><Person name={by.name} note={score || by.handle} /><Button look="white mid full" style={{ marginTop: 16 }} onClick={onWrite}>Написать читателю</Button></div>;
 
 /** What the outside sources say of the book; null until they answer. */
 function useSources(id) {
@@ -124,8 +165,8 @@ function useShared(a, b) {
 }
 const READING = { want_to_read: 'Хочу прочитать', reading: 'Читаю', read: 'Прочитано', dropped: 'Брошено' };
 const bothText = ({ both, one }) => (one ? ` У одного читателя есть обе: останется статус «${READING[one.status]}»${one.rating ? ` и оценка ${one.rating}` : ''}.` : both ? ` У ${plural(both, 'читателя', 'читателей', 'читателей')} есть обе: их записи объединятся.` : '');
-const SIDES = [['title', 'Название'], ['author', 'Автор'], ['year', 'Год'], ['pages', 'Страниц'], ['cover', 'Обложка'], ['description', 'Описание'], ['series', 'Серия']];
-const shown = (id, value) => (id === 'cover' ? (value ? 'Есть' : 'Нет') : id === 'description' ? (value ? `Есть, ${plural(value.length, 'знак', 'знака', 'знаков')}` : 'Нет') : value || 'Нет');
+const SIDES = [['title', 'Название'], ['author', 'Автор'], ['year', 'Год'], ['description', 'Описание'], ['series', 'Серия']];
+const shown = (id, value) => (id === 'description' ? (value ? `Есть, ${plural(value.length, 'знак', 'знака', 'знаков')}` : 'Нет') : value || 'Нет');
 function Duplicate({ item }) {
   const a = useBook(item.a);
   const b = useBook(item.b);
@@ -138,20 +179,32 @@ function Compare({ item, a, b }) {
   const shared = useShared(a.id, b.id);
   // Take what is filled in, and of two filled ones the card more readers have.
   const [from, setFrom] = useState(() => Object.fromEntries(SIDES.map(([id]) => [id, a[id] || !b[id] ? 'a' : 'b'])));
-  const merge = () => run('join', 'POST', 'pairs/join', { body: { a: a.id, b: b.id, from }, done: 'Объединили' });
+  const editions = [...a.editions, ...b.editions];
+  const [main, setMain] = useState(() => (editions.find((item) => item.main) ?? editions[0])?.id);
+  // A card without editions becomes one itself.
+  const total = Math.max(1, a.editions.length) + Math.max(1, b.editions.length);
+  const merge = () => run('join', 'POST', 'pairs/join', { body: { a: a.id, b: b.id, from, main }, done: 'Объединили' });
   const apart = () => run('apart', 'POST', 'pairs/apart', { body: { a: a.id, b: b.id }, done: 'Больше не предложим' });
   const side = (key, book) => (
     <div className={cx('card roomy')} role="group" aria-label={book.title}>
-      <div className={cx('line')} style={{ gap: 16, marginBottom: 12 }}><Cover src={book.cover} width={72} /><div style={{ minWidth: 0 }}><p className={cx('b')}>{book.title}</p><p className={cx('s t3')} style={{ marginTop: 4 }}>{plural(book.readers, 'читатель', 'читателя', 'читателей')} · {plural(book.reviews ?? 0, 'отзыв', 'отзыва', 'отзывов')}</p></div></div>
+      <div className={cx('line')} style={{ gap: 16, marginBottom: 12 }}><Cover src={book.cover} width={56} /><div style={{ minWidth: 0 }}><p className={cx('b')}>{book.title}</p><p className={cx('s t3')} style={{ marginTop: 4 }}>{plural(book.readers, 'читатель', 'читателя', 'читателей')} · {plural(book.reviews ?? 0, 'отзыв', 'отзыва', 'отзывов')}</p></div></div>
       {SIDES.map(([id, label]) => <button key={id} type="button" role="radio" aria-checked={from[id] === key} className={cx('pick')} onClick={() => setFrom({ ...from, [id]: key })}><span className={cx('radio', from[id] === key && 'on')} /><span className={cx('s t3')}>{label}</span><span className={cx('nw')}>{shown(id, book[id])}</span></button>)}
     </div>
   );
   return (
     <section className={cx('pane')} style={{ overflow: 'hidden' }}>
       <div className={cx('work')}>
-        <div><h2 className={cx('h')}>Это одна книга?</h2><p className={cx('t2')} style={{ marginTop: 4 }}>Отметьте, что взять из каждой карточки. Записи читателей перейдут в общую.</p></div>
+        <div><h2 className={cx('h')}>Это одна книга?</h2><p className={cx('t2')} style={{ marginTop: 4 }}>Отметьте, что взять для общей карточки. Издания обеих книг сохранятся.</p></div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>{side('a', a)}{side('b', b)}</div>
-        <div className={cx('card')} style={{ background: '#F6F1FA', borderColor: '#E1D3EB' }}><p className={cx('b')}>Что получится</p><div className={cx('t2')} style={{ marginTop: 4 }}>{shared ? `Одна карточка, ${plural(a.readers + b.readers - shared.both, 'читатель', 'читателя', 'читателей')}.${bothText(shared)}` : <Loading />}</div></div>
+        {editions.length > 0 && (
+          <div className={cx('card roomy')} role="radiogroup" aria-label="Основное издание">
+            <p className={cx('b')}>Издания, останутся все</p><p className={cx('s t3')} style={{ margin: '4px 0 12px' }}>Отметьте основное: его обложку увидят те, кто не выбрал издание</p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              {editions.map((item) => <button key={item.id} type="button" role="radio" aria-checked={item.id === main} className={cx('choice withCover', item.id === main && 'on')} onClick={() => setMain(item.id)}><span className={cx('radio')} /><Cover src={item.cover} width={40} /><span style={{ minWidth: 0 }}><p className={cx('b nw')}>{item.name}</p><p className={cx('s t3 nw')} style={{ marginTop: 4 }}>{item.note}</p></span></button>)}
+            </div>
+          </div>
+        )}
+        <div className={cx('card')} style={{ background: '#F6F1FA', borderColor: '#E1D3EB' }}><p className={cx('b')}>Что получится</p><div className={cx('t2')} style={{ marginTop: 4 }}>{shared ? `Одна карточка, ${plural(total, 'издание', 'издания', 'изданий')}, ${plural(a.readers + b.readers - shared.both, 'читатель', 'читателя', 'читателей')}.${bothText(shared)}` : <Loading />}</div></div>
       </div>
       <div className={cx('foot')}><Button busy={busy === 'join'} disabled={busy !== null} onClick={merge}>Объединить</Button><Button look="white" busy={busy === 'apart'} disabled={busy !== null} onClick={apart}>Это разные книги</Button><span className={cx('grow')} /><span className={cx('s t3')}>Объединение можно отменить в «Журнале» 30 дней</span></div>
     </section>
@@ -181,7 +234,7 @@ export default function CheckBooks({ path: [, tab = 'new', id], open }) {
               return <Row key={item.id} {...props} cover={book(item.book).cover} title={book(item.book).title} text={book(item.book).author} note={`${reader(item.by)?.name ?? 'Читатель'} · ${item.at}`} badge={<Badge>{item.about}</Badge>} />;
             })}
           </section>
-          {tab === 'new' ? <NewBook key={current.id} book={current} onCompare={(pairId) => open(`check/duplicates/${pairId}`)} onNext={next} /> : tab === 'duplicates' ? <Duplicate key={current.id} item={current} /> : <Proposal key={current.id} item={current} open={open} />}
+          {tab === 'new' ? <NewBook key={current.id} book={current} onCompare={(pairId) => open(`check/duplicates/${pairId}`)} onNext={next} /> : tab === 'duplicates' ? <Duplicate key={current.id} item={current} /> : tab === 'editions' ? <NewEdition key={current.id} item={current} open={open} /> : <Proposal key={current.id} item={current} open={open} />}
         </div>
       )}
     </>

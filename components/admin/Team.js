@@ -62,7 +62,7 @@ export default function Team() {
                 </tr>
               ))}</tbody>
             </table>
-            <p className={cx('s t3')} style={{ padding: '16px 24px' }}>У каждого свои почта и пароль. Уберёте доступ, и вход закроется сразу.</p>
+            <p className={cx('s t3')} style={{ padding: '16px 24px' }}>Каждый входит по коду из письма. Уберёте доступ, и вход закроется сразу.</p>
           </section>
           <section className={cx('card flush')}>
             <h2 className={cx('h')} style={{ padding: '20px 24px 12px' }}>Что кому можно</h2>

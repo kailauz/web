@@ -17,6 +17,7 @@ const PATHS = {
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   clip: 'M19 11l-7.5 7.5a4.5 4.5 0 0 1-6.4-6.4L13 4.3a3 3 0 0 1 4.3 4.3l-7.7 7.7a1.5 1.5 0 0 1-2.2-2.2L14 7.5',
   left: 'M15 6l-6 6 6 6',
+  right: 'M9 6l6 6-6 6',
   close: 'M6 6l12 12M18 6L6 18',
 };
 export function Icon({ name, size = 20 }) {
@@ -34,10 +35,10 @@ export function Avatar({ name, size }) {
   return <span className={cx('avatar', size)} style={{ background, color }} aria-hidden="true">{name[0].toUpperCase()}</span>;
 }
 
-export function Cover({ src, width }) {
+export function Cover({ src, width, empty }) {
   const [broken, setBroken] = useState(null);
   const size = typeof width === 'number' ? { width, height: width * 1.5 } : { width, aspectRatio: '2 / 3' };
-  if (!src || broken === src) return <span className={cx('cover')} style={size} />;
+  if (!src || broken === src) return <span className={cx('cover', empty && 'words')} style={size}>{empty}</span>;
   return <img className={cx('cover')} src={src} alt="" loading="lazy" style={size} onError={() => setBroken(src)} />;
 }
 
@@ -65,12 +66,12 @@ export function Select({ value, onChange, options, label, look, style }) {
   );
 }
 export const Field = ({ label, children }) => <label className={cx('field')}><span>{label}</span>{children}</label>;
-export function Input({ value, onChange, rows, ...rest }) {
-  const props = { className: cx('input'), value: value ?? '', onChange: (event) => onChange(event.target.value), ...rest };
+export function Input({ value, onChange, rows, look, ...rest }) {
+  const props = { className: cx('input', look), value: value ?? '', onChange: (event) => onChange(event.target.value), ...rest };
   return rows ? <textarea rows={rows} {...props} /> : <input {...props} />;
 }
-export function Switch({ on, onChange, label }) {
-  return <button type="button" role="switch" aria-checked={on} aria-label={label} className={cx('switch', on && 'on')} onClick={() => onChange(!on)} />;
+export function Switch({ on, onChange, label, disabled }) {
+  return <button type="button" role="switch" aria-checked={on} aria-label={label} className={cx('switch', on && 'on')} disabled={disabled} onClick={() => onChange(!on)} />;
 }
 /** While `busy` the wagon runs where the switch stands. */
 export const SwitchRow = ({ label, on, busy, onChange }) => <div className={cx('switchRow')}><span>{label}</span>{busy ? <Rails width={88} /> : <Switch label={label} on={on} onChange={onChange} />}</div>;
@@ -161,7 +162,7 @@ function Cart({ delay, full }) {
     </g>
   );
 }
-const Rails = ({ width }) => (
+export const Rails = ({ width }) => (
   <svg width={width} height={(width * 72) / 702} viewBox="0 0 702 72" aria-hidden="true" style={{ display: 'block', flex: 'none' }}>
     <Sleepers from={6} count={34} /><line x1="0" y1="57" x2="702" y2="57" stroke={INK} strokeWidth="2.5" />
     {['0s', '-2.6s', '-5.2s'].map((delay) => <Cart key={delay} delay={delay} full />)}
