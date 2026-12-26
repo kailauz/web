@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useAdmin } from '../../lib/admin/store';
 import { clock, day, number, plural } from '../../lib/admin/labels';
 import { Top, checkCount, waitingTickets } from './Shell';
-import { Avatar, Badge, Cover, Empty, Meter, Pairs, cx } from './ui';
+import { Avatar, Badge, Cover, Empty, Meter, Pairs, cx, waitingFor } from './ui';
 
 const Tile = ({ href, count, title, text }) => (
   <Link href={href} shallow className={cx('card roomy')}>
@@ -22,14 +22,15 @@ const TODAY_LIMITS = ['mails', 'google', 'base', 'ai'];
 
 export default function Today() {
   const admin = useAdmin();
-  const { tickets, reports, duplicates, proposals, service, readers, reader, book, can, reloadService, reloadReaders, reloadBooks } = admin;
+  const { tickets, reports, duplicates, proposals, service, readers, reader, book, can, justLoaded, reloadService, reloadReaders, reloadBooks } = admin;
   // The page the day starts from shows what is there now, not what was there when the admin was opened.
-  useEffect(() => { reloadService(); reloadReaders(); reloadBooks(); }, [reloadService, reloadReaders, reloadBooks]);
+  useEffect(() => { reloadService(); if (!justLoaded()) { reloadReaders(); reloadBooks(); } }, [justLoaded, reloadService, reloadReaders, reloadBooks]);
   const waiting = waitingTickets(tickets);
   const added = admin.added.map(book);
   const open = reports.filter((item) => !item.decision);
-  const stopped = service.sources.find((item) => item[5] === 'bad');
-  const last = service.lastImport && (day(service.lastImport, true) === 'Сегодня' ? `в ${clock(service.lastImport)}` : day(service.lastImport, true).toLowerCase());
+  const wait = waitingFor(service);
+  const stopped = !wait && service.sources.find((item) => item[5] === 'bad');
+  const last = !wait && service.lastImport && (day(service.lastImport, true) === 'Сегодня' ? `в ${clock(service.lastImport)}` : day(service.lastImport, true).toLowerCase());
   const ticketRow = (item) => (
     <Todo key={item.id} href={`/admin/inbox/${item.id}`} icon={<Avatar name={reader(item.reader)?.name ?? item.email} />} title={item.title}
       text={`Обращение №${item.id} · ${reader(item.reader)?.name ?? item.email} · ${item.waiting}`}
@@ -50,7 +51,7 @@ export default function Today() {
           <Tile href="/admin/inbox" count={waiting.length} title="Обращения ждут ответа" text={waiting.length ? `Самое старое ${waiting[0].waiting}` : 'Всем ответили'} />
           <Tile href="/admin/check" count={checkCount(admin)} title="Книги на проверке" text={`${plural(added.length, 'новая', 'новые', 'новых')}, ${proposals.length + duplicates.length} правок и дублей`} />
           <Tile href="/admin/reports" count={open.length} title={open.length === 1 ? 'Жалоба на отзыв' : 'Жалобы на отзывы'} text={open.length ? open[0].at[0].toUpperCase() + open[0].at.slice(1) : 'Все разобраны'} />
-          <Tile href="/admin/service" count={service.failed} title="Импорт с ошибкой" text={last ? `Последний прошёл ${last}` : 'Импортов ещё не было'} />
+          <Tile href="/admin/service" count={wait ? '–' : service.failed} title="Импорт с ошибкой" text={wait ? '–' : last ? `Последний прошёл ${last}` : 'Импортов ещё не было'} />
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 380px', gap: 16, alignItems: 'start', marginTop: 16 }}>
           <section className={cx('card flush')}>
@@ -59,12 +60,12 @@ export default function Today() {
           </section>
           <div style={{ display: 'grid', gap: 16 }}>
             <section className={cx('card')}>
-              <div className={cx('line')} style={{ justifyContent: 'space-between', marginBottom: 6 }}><h2 className={cx('h')}>Сервис</h2>{stopped ? <Badge tone="bad">{stopped[0]}: {stopped[4].toLowerCase()}</Badge> : <Badge tone="good">Всё работает</Badge>}</div>
-              {TODAY_LIMITS.map((id) => service.limits.find(([name]) => name === id)).filter(Boolean).map(([id, [name, ...rest]]) => <Meter key={id} item={[id === 'base' ? 'Место в базе' : name, ...rest]} />)}
+              <div className={cx('line')} style={{ justifyContent: 'space-between', marginBottom: 6 }}><h2 className={cx('h')}>Сервис</h2>{!wait && (stopped ? <Badge tone="bad">{stopped[0]}: {stopped[4].toLowerCase()}</Badge> : <Badge tone="good">Всё работает</Badge>)}</div>
+              {wait || TODAY_LIMITS.map((id) => service.limits.find(([name]) => name === id)).filter(Boolean).map(([id, [name, ...rest]]) => <Meter key={id} item={[id === 'base' ? 'Место в базе' : name, ...rest]} />)}
             </section>
             <section className={cx('card')}>
               <h2 className={cx('h')} style={{ marginBottom: 6 }}>Читатели</h2>
-              <Pairs items={[['Всего', readers.length], ['Новых за неделю', readers.filter((item) => item.joinedDays < 7).length], ['Читали сегодня', service.readToday], ['С Kailauz Plus', readers.filter((item) => item.plus).length], ['Книг добавлено сегодня', number(service.booksToday)]]} />
+              <Pairs items={[['Всего', readers.length], ['Новых за неделю', readers.filter((item) => item.joinedDays < 7).length], ['Читали сегодня', wait ? '–' : service.readToday], ['С Kailauz Plus', readers.filter((item) => item.plus).length], ['Книг добавлено сегодня', wait ? '–' : number(service.booksToday)]]} />
             </section>
           </div>
         </div>

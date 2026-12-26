@@ -18,8 +18,8 @@ const COLUMNS = [
   ['Состояние', (book) => <Badge tone={BOOK_STATUS[book.status][1]}>{BOOK_STATUS[book.status][0]}</Badge>],
 ];
 
-/** The API gives the list in parts of so many. */
-const PART = 50;
+/** The most books the API gives at once. */
+const MOST = 1000;
 
 /** Choose the second card of the same book. */
 function MergeDrawer({ book, onClose, onPick }) {
@@ -76,8 +76,8 @@ export default function Books({ path: [, id], open }) {
   /** The same part of the list as it is now, so a saved change does not send the person back to the top. */
   const refresh = async () => {
     asked.current += 1;
-    const turn = asked.current;
-    const parts = await Promise.all(Array.from({ length: Math.max(1, Math.ceil((page?.ids.length ?? 0) / PART)) }, (_, index) => api('GET', `books?${new URLSearchParams({ filter, sort, offset: index * PART })}`))).catch((error) => { say(error.message); return null; });
+    const turn = asked.current, shown = page?.ids.length || 50;
+    const parts = await Promise.all(Array.from({ length: Math.ceil(shown / MOST) }, (_, index) => api('GET', `books?${new URLSearchParams({ filter, sort, offset: index * MOST, limit: Math.min(MOST, shown - index * MOST) })}`))).catch((error) => { say(error.message); return null; });
     if (!parts || turn !== asked.current) return;
     keepBooks(parts.flatMap((part) => part.items));
     setPage({ ids: [...new Set(parts.flatMap((part) => part.items.map((item) => item.id)))], total: parts.at(-1).total, next: parts.at(-1).next_offset });

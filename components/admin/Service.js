@@ -2,13 +2,15 @@ import { useEffect } from 'react';
 import { number } from '../../lib/admin/labels';
 import { useAdmin, useSaving } from '../../lib/admin/store';
 import { Top } from './Shell';
-import { Badge, Event, Meter, SwitchRow, cx } from './ui';
+import { Badge, Event, Meter, SwitchRow, cx, waitingFor } from './ui';
 
 export default function Service() {
   const { service, notices, reloadService, reloadNotices } = useAdmin();
   const [busy, run] = useSaving(reloadNotices);
   useEffect(() => { reloadService(); }, [reloadService]);
   const tell = (name, label) => <SwitchRow label={label} on={notices[name]} busy={busy === name} onChange={(on) => { if (!busy) run(name, 'PATCH', 'me/notices', { body: { [name]: on }, done: 'Сохранили' }); }} />;
+  const wait = waitingFor(service);
+  if (wait) return <><Top title="Сервис" /><div className={cx('scroll')}>{wait}</div></>;
   const title = { padding: '16px 24px 8px' };
   const card = { padding: '16px 20px' };
   return (

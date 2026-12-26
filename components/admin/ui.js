@@ -169,6 +169,8 @@ const Rails = ({ width }) => (
 );
 /** The wagons of the app: running ones while something loads, an empty one where there is nothing. */
 export const Loading = () => <div className={cx('state')} role="status" aria-label="Загрузка"><div className={cx('rails')}><Rails width={390} /></div></div>;
+/** What stands in the place of the service's numbers until they came; null when they are here. */
+export const waitingFor = (service) => (!service ? <Loading /> : service.problem ? <p className={cx('notice error')} role="alert">{service.problem}</p> : null);
 export const Empty = ({ text = 'Здесь пока пусто' }) => (
   <div className={cx('state')}>
     <svg width="86.67" height="40" viewBox="273 0 156 72" aria-hidden="true"><Sleepers from={286} count={7} /><line x1="273" y1="57" x2="429" y2="57" stroke={INK} strokeWidth="2.5" /><Cart /></svg>
