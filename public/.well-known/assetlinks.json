@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kailauz.app",
+      "sha256_cert_fingerprints": [
+        "6C:9D:B3:B0:68:44:14:0A:13:FA:58:B0:A9:5A:6B:CB:B1:75:97:79:6B:04:11:0C:8A:43:BD:23:6F:FF:9F:B1",
+        "99:3F:70:1D:6C:C3:DB:61:98:73:AD:C3:34:12:43:3E:57:7D:18:4C:7C:67:E9:CF:57:B8:36:44:CE:6B:C4:5E",
+        "DA:57:44:C8:0E:35:B2:6C:B6:96:22:12:A0:7F:4D:D6:74:8E:08:31:15:8B:7A:35:7E:57:55:C0:5D:E5:9A:38"
+      ]
+    }
+  }
+]
