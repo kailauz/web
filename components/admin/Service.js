@@ -5,9 +5,18 @@ import { Top } from './Shell';
 import YearRecap from './YearRecap';
 import { Badge, Event, Meter, Pairs, cx, waitingFor } from './ui';
 
+const REFRESH_MS = 30_000;
+
 export default function Service() {
   const { service, reloadService } = useAdmin();
-  useEffect(() => { reloadService(); }, [reloadService]);
+  // The numbers renew themselves while the page is open.
+  useEffect(() => {
+    const look = () => { if (document.visibilityState === 'visible') reloadService(); };
+    reloadService();
+    const timer = setInterval(look, REFRESH_MS);
+    document.addEventListener('visibilitychange', look);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look); };
+  }, [reloadService]);
   const wait = waitingFor(service);
   if (wait) return <><Top title="Сервис" /><div className={cx('scroll')}>{wait}</div></>;
   const title = { padding: '16px 24px 8px' };
