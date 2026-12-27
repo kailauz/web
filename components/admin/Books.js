@@ -108,10 +108,11 @@ export default function Books({ path: [, id], open }) {
               <Button look="white mid redText" disabled={busy !== null} onClick={() => setDrawer('delete')}>Удалить</Button>
             </div>
           ) : (
-            <Chips wide value={filter} onChange={setFilter} items={[['all', 'Все', number(counts.all)], ['catalog', 'Общий каталог'], ['private', 'Личные из импорта'], ['noCover', 'Без обложки', number(counts.no_cover)], ['noText', 'Без описания'], ['hidden', 'Скрытые']]}>
-              <span className={cx('grow')} />
-              <Select look="mid" label="Порядок" value={sort} onChange={setSort} options={[['readers', 'Больше читателей'], ['title', 'По названию'], ['year', 'Сначала новые']]} />
-              {can('books') && <Button look="mid" onClick={() => open('books/new')}>＋ Книга</Button>}
+            <Chips wide value={filter} onChange={setFilter} items={[['all', 'Все', number(counts.all)], ['catalog', 'Общий каталог'], ['private', 'Личные из импорта'], ['noCover', 'Без обложки', number(counts.no_cover)], ['noPages', 'Без страниц', number(counts.no_pages)], ['noText', 'Без описания', number(counts.no_text)], ['noAuthor', 'Без автора', number(counts.no_author)], ['noGenre', 'Без жанра', number(counts.no_genre)], ['noYear', 'Без года', number(counts.no_year)], ['noIsbn', 'Без ISBN', number(counts.no_isbn)], ['hidden', 'Скрытые']]}>
+              <div className={cx('line')} style={{ marginLeft: 'auto' }}>
+                <Select look="mid" label="Порядок" value={sort} onChange={setSort} options={[['readers', 'Больше читателей'], ['title', 'По названию'], ['year', 'Сначала новые']]} />
+                {can('books') && <Button look="mid" onClick={() => open('books/new')}>＋ Книга</Button>}
+              </div>
             </Chips>
           )}
           {!page ? <Loading /> : rows.length ? <PickTable rows={rows} columns={COLUMNS} picked={picked} name={(item) => item.title} onOpen={(item) => open(`books/${item.id}`)} footer={`Показаны ${rows.length} из ${number(page.total)}`} /> : <Empty />}
