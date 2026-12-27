@@ -6,16 +6,16 @@ import { Button, Cover, Drawer, Field, Icon, Input, Switch, cx } from './ui';
 
 export const editionDraft = ({ title, publisher, year, pages, language, isbn }) => ({ title, publisher: publisher || '', year: year ?? '', pages: pages ?? '', language: language || '', isbn: isbn || '' });
 /** The cover on the screen: the one just chosen, else the one the edition has now. */
-const pictured = (draft, edition) => ({ ...draft, cover: draft.picture ? draft.cover : edition?.cover });
+const pictured = (draft, edition) => ({ ...draft, cover: draft.picture || draft.link ? draft.cover : edition?.cover });
 
 /** What an edition has of its own, with its cover on the left. */
-export function EditionForm({ draft, set, edition, large, onFind, finding }) {
+export function EditionForm({ draft, set, edition, large, onFind, finding, children }) {
   const field = (name) => ({ value: draft[name], onChange: (value) => set({ ...draft, [name]: value }) });
   const shown = pictured(draft, edition);
   const word = shown.cover ? 'Заменить' : 'Добавить';
   return (
     <div className={cx(large && 'bookPane')} style={large ? undefined : { display: 'grid', gridTemplateColumns: '140px minmax(0, 1fr)', gap: 20 }}>
-      <CoverField draft={shown} set={set} width={large ? 'var(--cover)' : 140} empty={large && 'Нет обложки'} labels={large ? [`${word} обложку`, 'Найти обложку'] : [word]} canFind={Boolean(draft.isbn.trim())} finding={finding} onFind={onFind} />
+      <CoverField draft={shown} set={set} width={large ? 'var(--cover)' : 140} empty={large && 'Нет обложки'} labels={large ? [`${word} обложку`, 'Найти обложку'] : [word]} canFind={Boolean(draft.isbn.trim())} finding={finding} onFind={onFind}>{children}</CoverField>
       <div style={{ display: 'flex', flexDirection: 'column', gap: large ? 14 : 12, minWidth: 0 }}>
         <Field label="Название"><Input {...field('title')} /></Field>
         <Field label="Издательство"><Input {...field('publisher')} /></Field>

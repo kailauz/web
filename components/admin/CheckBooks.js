@@ -112,6 +112,7 @@ function NewEdition({ item, open }) {
   const [draft, setDraft] = useState(() => editionDraft(item.edition));
   const [writing, setWriting] = useState(false);
   const id = item.id.slice(1);
+  const finder = useFinder(book, draft, setDraft, id);
   const by = reader(item.by);
   const others = book.editions.filter((edition) => edition.id !== id);
   const decide = (accept) => {
@@ -129,9 +130,9 @@ function NewEdition({ item, open }) {
       <section className={cx('pane')} style={{ overflow: 'hidden' }}>
         <div className={cx('work')} style={{ gap: 20 }}>
           <div><h2 className={cx('h')}>Новое издание книги «{book.title}»</h2><p className={cx('t2')} style={{ marginTop: 4 }}>У издания свои обложка, издательство, год, страницы и ISBN. Описание, жанры и серия общие у всей книги.</p></div>
-          <EditionForm draft={draft} set={setDraft} edition={item.edition} large onFind={findCover} finding={busy === 'cover'} />
+          {finder.offer || <>{finder.nothing}<EditionForm draft={draft} set={setDraft} edition={item.edition} large onFind={findCover} finding={busy === 'cover'}>{finder.button}</EditionForm></>}
         </div>
-        <div className={cx('foot')}><Button busy={busy === 'yes'} disabled={busy !== null} onClick={() => decide(true)}>Принять</Button><Button look="white" busy={busy === 'no'} disabled={busy !== null} onClick={() => decide(false)}>Отклонить</Button><span className={cx('grow')} /><Button look="white" onClick={() => open(`books/${book.id}`)}>Открыть книгу</Button></div>
+        <div className={cx('foot')}>{finder.offer ? finder.footer : <><Button busy={busy === 'yes'} disabled={busy !== null} onClick={() => decide(true)}>Принять</Button><Button look="white" busy={busy === 'no'} disabled={busy !== null} onClick={() => decide(false)}>Отклонить</Button><span className={cx('grow')} /><Button look="white" onClick={() => open(`books/${book.id}`)}>Открыть книгу</Button></>}</div>
       </section>
       <aside className={cx('pane paper pad')}>
         {others.length > 0 && <div><p className={cx('c t3')} style={{ marginBottom: 8 }}>Уже есть у книги</p>{others.map((edition) => <div key={edition.id} className={cx('edition')}><Cover src={edition.cover} width={40} /><div style={{ minWidth: 0 }}><p className={cx('b nw')}>{edition.name}</p><p className={cx('s t3 nw')} style={{ marginTop: 4 }}>{edition.note}</p></div></div>)}</div>}
