@@ -6,6 +6,7 @@ import { STATUS, number } from '../../lib/admin/labels';
 import { useAdmin, useSaving } from '../../lib/admin/store';
 import { DeleteReaders, GiftDrawer, WriteDrawer, useRestrict } from './ReaderActions';
 import { Top } from './Shell';
+import { ReaderRecap } from './YearRecap';
 import { PickTable, usePicked } from './table';
 import { Avatar, Badge, Button, Chips, Empty, Event, Loading, Pairs, Plus, Select, cx } from './ui';
 
@@ -113,6 +114,7 @@ function Profile({ person }) {
           </div>
           <div style={{ display: 'grid', gap: 16 }}>
             <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 6 }}>Подписка</h2><Pairs items={person.plus ? subscription(person.plus) : [['Kailauz Plus', 'нет']]} /></section>
+            {can('recap') && <ReaderRecap id={person.id} style={card} />}
             {own.length > 0 && <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 10 }}>Обращения</h2>{own.map((item) => <Link key={item.id} href={`/admin/inbox/${item.id}`} shallow style={{ display: 'block' }}><Event title={`№${item.id} ${item.title}`} text={STATUS[item.status][0]} at={item.at} /></Link>)}</section>}
             {can('reports') && <section className={cx('card')} style={{ ...card, display: 'grid', gap: 10 }}>
               <h2 className={cx('h')}>Ограничения</h2><p className={cx('s t3')}>Каждое действие попадёт в «Журнал»</p>
