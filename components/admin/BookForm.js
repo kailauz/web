@@ -17,14 +17,14 @@ export function bookError(draft) {
   return null;
 }
 const whole = (value) => (String(value).trim() ? Number(value) : null);
-const sent = ({ cover, picture, ...fields }) => Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, key === 'year' || key === 'pages' ? whole(value) : typeof value === 'string' ? value.trim() : value]));
-/** What was changed on the form since `was`, as the API takes it: a field nobody touched is not sent, so it cannot undo the work of somebody else. */
+const sent = ({ cover, picture, link, ...fields }) => Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, key === 'year' || key === 'pages' ? whole(value) : typeof value === 'string' ? value.trim() : value]));
+/** What was changed on the form since `was`, as the API takes it: a field nobody touched is not sent, so it cannot undo the work of somebody else. The cover is a file (`picture`) or a source's own (`link`). */
 export function changesOf(draft, was) {
   const before = was ? sent(was) : {};
-  return { ...Object.fromEntries(Object.entries(sent(draft)).filter(([key, value]) => String(value ?? '') !== String(before[key] ?? ''))), ...(draft.picture ? { cover: draft.picture } : {}) };
+  return { ...Object.fromEntries(Object.entries(sent(draft)).filter(([key, value]) => String(value ?? '') !== String(before[key] ?? ''))), ...(draft.picture ? { cover: draft.picture } : draft.link ? { cover_url: draft.link } : {}) };
 }
 
-export function CoverField({ draft, set, width, empty, labels, onFind, finding, canFind = true }) {
+export function CoverField({ draft, set, width, empty, labels, onFind, finding, canFind = true, children }) {
   const { say } = useAdmin();
   const choose = async (event) => {
     const [file] = event.target.files;
@@ -32,7 +32,7 @@ export function CoverField({ draft, set, width, empty, labels, onFind, finding, 
     if (!file) return;
     try {
       const picture = await jpegOf(file);
-      set((current) => ({ ...current, picture, cover: `data:image/jpeg;base64,${picture}` }));
+      set((current) => ({ ...current, picture, link: undefined, cover: `data:image/jpeg;base64,${picture}` }));
     } catch (error) {
       say(error.message);
     }
@@ -42,6 +42,7 @@ export function CoverField({ draft, set, width, empty, labels, onFind, finding, 
       <Cover src={draft.cover} width={width} empty={empty} />
       <label className={cx('btn white mid full')} style={{ cursor: 'pointer' }}>{labels[0]}<input type="file" accept="image/*" hidden onChange={choose} /></label>
       {labels[1] && <Button look="white mid full" busy={finding} disabled={Boolean(draft.cover) || !canFind} onClick={onFind}>{labels[1]}</Button>}
+      {children}
     </div>
   );
 }

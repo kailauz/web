@@ -167,6 +167,13 @@
 .root .pick { display: grid; grid-template-columns: 20px 96px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; height: 45px; border-top: 1px solid #EFE8DF; }
 .compare { display: grid; grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr) 51px; align-items: center; gap: 16px; min-height: 61px; padding: 8px 0; border-top: 1px solid #EFE8DF; }
 .compare.head { min-height: 44px; border-top: 0; }
+/* What the AI found: wider values with their source under them. */
+.compare.found { grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1.6fr) 51px; min-height: 64px; padding: 10px 0; }
+.compare.found.head { min-height: 44px; padding: 0; }
+.coverChoices { display: flex; flex-wrap: wrap; gap: 24px; }
+.root .coverChoice { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 104px; text-align: center; }
+.coverChoice > :first-child { padding: 4px; border-radius: 12px; }
+.coverChoice.on > :first-child { box-shadow: inset 0 0 0 2px #654B77; }
 .was { color: #71675F; text-decoration: line-through; }
 .spoiler { border-radius: 4px; background: #F3DEE1; }
 .spoiler.chosen { cursor: pointer; }

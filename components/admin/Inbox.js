@@ -76,9 +76,16 @@ function Composer({ ticket }) {
   const keys = useRef({});
   const note = mode === 'note';
   const text = drafts[mode];
+  // A status chosen without words is saved by the same button.
+  const statusOnly = !note && !text.trim() && !file && Boolean(status) && status !== ticket.status;
   const write = (value) => setDrafts((current) => ({ ...current, [mode]: value }));
   const send = async () => {
-    if (!text.trim() || busy) return;
+    if (busy) return;
+    if (statusOnly) {
+      if (await run('send', 'PATCH', `tickets/${ticket.id}`, { body: { status } })) setStatus(null);
+      return;
+    }
+    if (!text.trim()) return;
     keys.current[mode] ||= crypto.randomUUID();
     let image;
     try {
@@ -110,7 +117,7 @@ function Composer({ ticket }) {
         <button type="button" className={cx('t3')} aria-label="Приложить снимок" onClick={() => picker.current.click()}><Icon name="clip" /></button>
         <span className={cx('s t3 grow')}>{file ? file.name : note ? 'Читатель этого не увидит' : ticket.kind === 'mail' ? 'Уйдёт письмом' : 'Придёт в приложение и уведомлением'}</span>
         {!note && <Select look="mid" label="Статус после ответа" value={status || ticket.status} onChange={setStatus} options={STATUSES[ticket.kind].map((id) => [id, `Статус: ${STATUS[id][0]}`])} />}
-        <Button look="mid" busy={busy !== null} disabled={!text.trim()} onClick={send}>{note ? 'Сохранить' : 'Отправить'}</Button>
+        <Button look="mid" busy={busy !== null} disabled={!text.trim() && !statusOnly} onClick={send}>{note || statusOnly ? 'Сохранить' : 'Отправить'}</Button>
       </div>
     </div>
   );

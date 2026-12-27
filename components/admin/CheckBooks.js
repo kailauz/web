@@ -5,6 +5,7 @@ import { sourceOf } from '../../lib/admin/shape';
 import { useAdmin, useBook, useSaving } from '../../lib/admin/store';
 import { DeleteBooks } from './BookEditor';
 import { BookForm, CoverField, bookError, changesOf, editable } from './BookForm';
+import { useFinder } from './FindBook';
 import { EditionForm, editionDraft } from './Editions';
 import { Top } from './Shell';
 import { Badge, Button, Chips, Cover, Empty, Loading, Pairs, Person, Switch, cx } from './ui';
@@ -21,6 +22,7 @@ function NewBook({ book, onCompare, onNext }) {
   const { book: find, reader, pair, reloadBooks, say } = useAdmin();
   const [busy, run] = useSaving(() => reloadBooks([book.id]));
   const [draft, setDraft] = useState(() => editable(book));
+  const finder = useFinder(book, draft, setDraft);
   const [drawer, setDrawer] = useState(null);
   const twin = find(book.similar);
   const by = reader(book.addedBy);
@@ -30,10 +32,10 @@ function NewBook({ book, onCompare, onNext }) {
     if (error) { say(error); return; }
     if (!await run(confirm ? 'confirm' : 'save', 'PATCH', `books/${book.id}`, { body: { ...changesOf(draft, editable(book)), ...(confirm ? { confirm } : {}) }, done: confirm ? 'Подтвердили' : 'Сохранили' })) return;
     if (confirm) onNext();
-    else setDraft((current) => ({ ...current, picture: undefined }));
+    else setDraft((current) => ({ ...current, picture: undefined, link: undefined, publisher: undefined }));
   };
   useEffect(() => {
-    if (drawer) return undefined;
+    if (drawer || finder.offer) return undefined;
     // By the place of the key, so the letters work in the Russian layout too.
     const onKey = (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.target.closest('input, textarea, select')) return;
@@ -49,8 +51,8 @@ function NewBook({ book, onCompare, onNext }) {
   return (
     <>
       <section className={cx('pane')} style={{ overflow: 'hidden' }}>
-        <div className={cx('work')}><div className={cx('bookPane')}><CoverField draft={draft} set={setDraft} width="var(--cover)" labels={['Заменить обложку', 'Найти обложку']} finding={busy === 'cover'} onFind={() => run('cover', 'POST', 'books/covers', { body: { ids: [book.id] }, done: 'Поставили в очередь поиска' })} /><BookForm draft={draft} set={setDraft} full /></div></div>
-        <div className={cx('foot')}><Button busy={busy === 'confirm'} disabled={busy !== null} onClick={() => save(true)}>Подтвердить</Button><Button look="white" busy={busy === 'save'} disabled={busy !== null} onClick={() => save(false)}>Сохранить</Button><span className={cx('grow')} /><Button look="white redText" disabled={busy !== null} onClick={() => setDrawer('delete')}>Удалить</Button></div>
+        {finder.offer ? <div className={cx('work')}><div className={cx('line')} style={{ gap: 16 }}><Cover src={draft.cover} width={72} /><div style={{ minWidth: 0 }}><h2 className={cx('h')}>{draft.title}</h2><p className={cx('t2')} style={{ marginTop: 4 }}>{draft.author}</p></div></div>{finder.offer}</div> : <div className={cx('work')}>{finder.nothing}<div className={cx('bookPane')}><CoverField draft={draft} set={setDraft} width="var(--cover)" labels={['Заменить обложку', 'Найти обложку']} finding={busy === 'cover'} onFind={() => run('cover', 'POST', 'books/covers', { body: { ids: [book.id] }, done: 'Поставили в очередь поиска' })}>{finder.button}</CoverField><BookForm draft={draft} set={setDraft} full /></div></div>}
+        <div className={cx('foot')}>{finder.offer ? finder.footer : <><Button busy={busy === 'confirm'} disabled={busy !== null} onClick={() => save(true)}>Подтвердить</Button><Button look="white" busy={busy === 'save'} disabled={busy !== null} onClick={() => save(false)}>Сохранить</Button><span className={cx('grow')} /><Button look="white redText" disabled={busy !== null} onClick={() => setDrawer('delete')}>Удалить</Button></>}</div>
       </section>
       <aside className={cx('pane paper pad')}>
         {twin && (

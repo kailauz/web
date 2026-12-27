@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LANGUAGES, plural } from '../../lib/admin/labels';
 import { useAdmin, useBook, useSaving } from '../../lib/admin/store';
 import { BookForm, CoverField, bookError, changesOf, editable } from './BookForm';
+import { useFinder } from './FindBook';
 import { EditionDrawer, EditionList } from './Editions';
 import { Button, Choice, Cover, Drawer, Empty, Event, Field, Input, Loading, Select, SwitchRow, cx } from './ui';
 
@@ -16,6 +17,7 @@ function Editor({ book, onClose, onMerge, onSaved }) {
   const { say, reloadBooks, can } = useAdmin();
   const [busy, run] = useSaving(async () => { await Promise.all([reloadBooks(book ? [book.id] : []), onSaved?.()]); });
   const [draft, setDraft] = useState(() => editable(book || { title: '', author: '', language: LANGUAGES[0][0], isbn: '', series: '', genres: [], description: '', cover: null }));
+  const finder = useFinder(book, draft, setDraft);
   const [erasing, setErasing] = useState(false);
   /** The edition that is open over the card, or `new`. */
   const [opened, setOpened] = useState(null);
@@ -29,6 +31,7 @@ function Editor({ book, onClose, onMerge, onSaved }) {
   }, [book]);
   if (erasing) return <DeleteBooks ids={[book.id]} onClose={() => setErasing(false)} onDone={onClose} onSaved={onSaved} />;
   if (opened) return <EditionDrawer key={opened} book={book} edition={book.editions.find((item) => item.id === opened)} onBack={() => setOpened(null)} onSaved={onSaved} />;
+  if (finder.offer) return <Drawer title={book.title} wide onClose={onClose} footer={finder.footer}>{finder.offer}</Drawer>;
   const save = async () => {
     const error = bookError(draft);
     if (error) { say(error); return; }
@@ -43,7 +46,8 @@ function Editor({ book, onClose, onMerge, onSaved }) {
         {book && <><Button look="white" disabled={busy !== null} onClick={onMerge}>Объединить с…</Button><Button look="white" busy={busy === 'hide'} disabled={busy !== null || book.status === 'private'} onClick={hide}>{hidden ? 'Вернуть' : 'Скрыть'}</Button><span className={cx('grow')} /><Button look="white redText" disabled={busy !== null} onClick={() => setErasing(true)}>Удалить</Button></>}
       </>
     )}>
-      <div style={{ display: 'grid', gridTemplateColumns: '140px minmax(0, 1fr)', gap: 20 }}><CoverField draft={draft} set={setDraft} width={140} labels={[draft.cover ? 'Заменить' : 'Добавить']} /><BookForm draft={draft} set={setDraft} /></div>
+      {finder.nothing}
+      <div style={{ display: 'grid', gridTemplateColumns: '140px minmax(0, 1fr)', gap: 20 }}><CoverField draft={draft} set={setDraft} width={140} labels={[draft.cover ? 'Заменить' : 'Добавить']}>{can('books') && finder.button}</CoverField><BookForm draft={draft} set={setDraft} /></div>
       <Field label="О книге"><Input value={draft.description} onChange={(description) => setDraft({ ...draft, description })} rows={2} /></Field>
       {book && <EditionList editions={book.editions} onOpen={setOpened} onAdd={can('books') ? () => setOpened('new') : null} />}
       {book?.history.length > 0 && <div><p className={cx('c t3')} style={{ marginBottom: 4 }}>Откуда и что менялось</p>{book.history.map(([title, text, at], index) => <Event key={index} title={title} text={text} at={at} />)}</div>}
