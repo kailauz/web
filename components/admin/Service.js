@@ -62,6 +62,7 @@ export default function Service() {
             </section>
           </div>
           <div style={{ display: 'grid', gap: 16 }}>
+            {service.stuck.length > 0 && <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 6 }}>Застряло</h2><Pairs items={service.stuck} /></section>}
             <YearRecap style={card} />
             <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 6 }}>Лимиты ИИ</h2>{service.ai.limits.map((item) => <Meter key={item[0]} item={item} />)}</section>
             <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 6 }}>ИИ по дням</h2>{service.ai.days.map(([at, calls, cost]) => <Event key={at} title={at} text={calls ? plural(calls, 'запрос', 'запроса', 'запросов') : null} at={cost} />)}</section>
