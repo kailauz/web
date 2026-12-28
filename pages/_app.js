@@ -5,8 +5,8 @@ export default function App({ Component, pageProps, router }) {
   return (
     <>
       <Component {...pageProps} />
-      {/* The team's pages carry reader ids in their addresses, so they are not measured. */}
-      {!router.pathname.startsWith('/admin') && <Analytics />}
+      {/* The team's pages carry reader ids in their addresses, a club's page its invitation, so they are not measured. */}
+      {!/^\/admin|\/club\//.test(router.pathname) && <Analytics />}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { number } from '../../lib/admin/labels';
 import styles from '../../styles/Admin.module.css';
 
 /** Class names of the admin stylesheet: cx('btn white') → the hashed names. */
@@ -100,6 +101,8 @@ export function Meter({ item: [name, value, percent] }) {
     </div>
   );
 }
+/** A number with its word under it. */
+export const Small = ({ count, text }) => <div className={cx('card')} style={{ padding: '14px 16px' }}><p className={cx('h')}>{number(count ?? 0)}</p><p className={cx('s t3')} style={{ marginTop: 2 }}>{text}</p></div>;
 export const Event = ({ title, text, at }) => (
   <div className={cx('event')}>
     <div style={{ minWidth: 0 }}><p className={cx('nw')}>{title}</p>{text && <p className={cx('s t3 nw')} style={{ marginTop: 2 }}>{text}</p>}</div>

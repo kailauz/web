@@ -4,7 +4,7 @@ const copy = {
   "ru": {
     "title": "Политика конфиденциальности",
     "back": "На главную",
-    "updated": "Последнее обновление: 25 декабря 2026",
+    "updated": "Последнее обновление: 28 декабря 2026",
     "intro": "Здесь описано, какие данные собирает Kailauz, зачем они нужны, кто их получает и как ими управлять. Политика действует для приложения Kailauz, сайта kailauz.com и поддержки.",
     "sections": [
       {
@@ -25,7 +25,7 @@ const copy = {
       },
       {
         "title": "5. Что видят другие",
-        "body": "Новый профиль скрыт. Его видят только подписчики, которых вы одобрили. Если вы включите «Показывать профиль», его увидят все пользователи. В профиле видны:\n- имя, ник, аватар и «О себе»;\n- читательский архетип и значок бета-тестера;\n- ваши полки с книгами и отзывы с оценкой книги, в том числе в ленте и поиске;\n- число подписчиков. Списки подписчиков и подписок видите только вы.\n\nИмя и ник скрытого профиля видят и те, кого вы не одобрили: тот, кто ввёл в поиске ваш точный ник, тот, кому вы отправили запрос на подписку, и тот, на кого вы подписаны.\n\nЗаметки, цитаты, даты и прогресс чтения другим не показываются. Профиль можно снова скрыть в любой момент. Прежние подписчики останутся, любого из них можно убрать.\n\nКнига, которую вы добавили вручную, попадает с обложкой в общий каталог. Кто её добавил, другим не показывается."
+        "body": "Новый профиль скрыт. Его видят только подписчики, которых вы одобрили. Если вы включите «Показывать профиль», его увидят все пользователи. Имя, ник, архетип, полки и отзывы открытого профиля можно посмотреть и на сайте kailauz.com по ссылке, без аккаунта. Если скрыть профиль, эти страницы перестанут открываться. В профиле видны:\n- имя, ник, аватар и «О себе»;\n- читательский архетип и значок бета-тестера;\n- ваши полки с книгами и отзывы с оценкой книги, в том числе в ленте и поиске;\n- число подписчиков. Списки подписчиков и подписок видите только вы.\n\nИмя и ник скрытого профиля видят и те, кого вы не одобрили: тот, кто ввёл в поиске ваш точный ник, тот, кому вы отправили запрос на подписку, и тот, на кого вы подписаны.\n\nЗаметки, цитаты, даты и прогресс чтения другим не показываются. Профиль можно снова скрыть в любой момент. Прежние подписчики останутся, любого из них можно убрать.\n\nКнига, которую вы добавили вручную, попадает с обложкой в общий каталог. Кто её добавил, другим не показывается."
       },
       {
         "title": "6. Кто получает данные",
@@ -64,7 +64,7 @@ const copy = {
   "en": {
     "title": "Privacy Policy",
     "back": "Back to home",
-    "updated": "Last updated: December 25, 2026",
+    "updated": "Last updated: December 28, 2026",
     "intro": "This policy explains what data Kailauz collects, why we need it, who receives it and how you can control it. It covers the Kailauz app, the website kailauz.com and support.",
     "sections": [
       {
@@ -85,7 +85,7 @@ const copy = {
       },
       {
         "title": "5. What others can see",
-        "body": "A new profile is hidden. Only followers you approved can see it. If you turn on “Show profile”, all users will see it. A profile shows:\n- your name, handle, avatar and bio;\n- your reader archetype and beta tester badge;\n- your shelves with their books and your reviews with your rating of the book, including in the feed and search;\n- the number of your followers. Only you see the lists of your followers and of the people you follow.\n\nThe name and handle of a hidden profile are also seen by people you have not approved: someone who searches for your exact handle, someone you sent a follow request to, and someone you follow.\n\nNotes, quotes, dates and reading progress are not shown to others. You can hide your profile again at any time. Your existing followers stay, and you can remove any of them.\n\nA book you add by hand joins the shared catalog with its cover. Others are not shown who added it."
+        "body": "A new profile is hidden. Only followers you approved can see it. If you turn on “Show profile”, all users will see it. The name, handle, archetype, shelves and reviews of an open profile can also be viewed on kailauz.com by link, without an account. If you hide your profile, these pages will stop opening. A profile shows:\n- your name, handle, avatar and bio;\n- your reader archetype and beta tester badge;\n- your shelves with their books and your reviews with your rating of the book, including in the feed and search;\n- the number of your followers. Only you see the lists of your followers and of the people you follow.\n\nThe name and handle of a hidden profile are also seen by people you have not approved: someone who searches for your exact handle, someone you sent a follow request to, and someone you follow.\n\nNotes, quotes, dates and reading progress are not shown to others. You can hide your profile again at any time. Your existing followers stay, and you can remove any of them.\n\nA book you add by hand joins the shared catalog with its cover. Others are not shown who added it."
       },
       {
         "title": "6. Who receives data",

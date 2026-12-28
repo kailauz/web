@@ -1,15 +1,15 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
-import { ROLE } from '../../lib/admin/labels';
-import { useAdmin, useBookSearch } from '../../lib/admin/store';
+import { ROLE, plural } from '../../lib/admin/labels';
+import { useAdmin, useBookSearch, useClubSearch } from '../../lib/admin/store';
 import { Avatar, Cover, Icon, cx } from './ui';
 
 /** Who has waited longest comes first. */
 export const waitingTickets = (tickets) => tickets.filter((ticket) => ticket.waiting).sort((a, b) => new Date(a.since) - new Date(b.since));
 export const checkCount = ({ added, proposals, duplicates }) => added.length + proposals.length + duplicates.length;
 
-/** One search for everything: a reader, a book or a request by its number. */
+/** One search for everything: a reader, a book, a club or a request by its number. */
 function Search() {
   const { readers, tickets, can } = useAdmin();
   const router = useRouter();
@@ -22,6 +22,7 @@ function Search() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
   const books = useBookSearch(open ? text : '', 4);
+  const clubs = useClubSearch(open && can('reports') ? text : '', 4);
   const plain = (value) => String(value || '').toLowerCase().replace(/ё/g, 'е');
   const asked = plain(text.trim().replace(/^№/, ''));
   const has = (...values) => values.some((value) => plain(value).includes(asked));
@@ -29,6 +30,7 @@ function Search() {
     ...tickets.filter((item) => has(item.id, item.title)).slice(0, 4).map((item) => ({ key: `t${item.id}`, href: `/admin/inbox/${item.id}`, icon: <Icon name="chat" />, title: `№${item.id} ${item.title}` })),
     ...readers.filter((item) => has(item.name, item.handle, can('emails') && item.email)).slice(0, 4).map((item) => ({ key: `r${item.id}`, href: `/admin/readers/${item.id}`, icon: <Avatar name={item.name} size="small" />, title: item.name, note: item.handle })),
     ...(books || []).map((item) => ({ key: `b${item.id}`, href: `/admin/books/${item.id}`, icon: <Cover src={item.cover} width={24} />, title: item.title, note: item.author })),
+    ...(clubs || []).map((item) => ({ key: `c${item.id}`, href: `/admin/reports/club/${item.id}`, icon: <Cover src={item.cover} width={24} />, title: item.name, note: plural(item.people, 'участник', 'участника', 'участников') })),
   ];
   const leave = () => { setOpen(false); setText(''); };
   const onKeyDown = (event) => {
@@ -45,7 +47,7 @@ function Search() {
       {open && asked && (
         <div className={cx('pop below')}>
           {found.map((item) => <Link key={item.key} href={item.href} shallow className={cx('popItem')} onClick={leave}>{item.icon}<span className={cx('nw')}>{item.title}{item.note && <span className={cx('t3')}> · {item.note}</span>}</span></Link>)}
-          {!found.length && books && <p className={cx('t3')} style={{ padding: '10px 12px' }}>Ничего не нашли</p>}
+          {!found.length && books && (clubs || !can('reports')) && <p className={cx('t3')} style={{ padding: '10px 12px' }}>Ничего не нашли</p>}
         </div>
       )}
     </div>

@@ -8,7 +8,7 @@ import { DeleteReaders, GiftDrawer, WriteDrawer, useRestrict } from './ReaderAct
 import { Top } from './Shell';
 import { ReaderRecap } from './YearRecap';
 import { PickTable, usePicked } from './table';
-import { Avatar, Badge, Button, Chips, Empty, Event, Loading, Pairs, Plus, Select, cx } from './ui';
+import { Avatar, Badge, Button, Chips, Empty, Event, Loading, Pairs, Plus, Select, Small, cx } from './ui';
 
 const FILTERS = {
   all: () => true,
@@ -82,7 +82,6 @@ function List({ open }) {
   );
 }
 
-const Small = ({ count, text }) => <div className={cx('card')} style={{ padding: '14px 16px' }}><p className={cx('h')}>{number(count ?? 0)}</p><p className={cx('s t3')} style={{ marginTop: 2 }}>{text}</p></div>;
 const subscription = (plus) => (plus.source === 'gift' ? [['Kailauz Plus', 'подарок'], ['До', plus.until || 'навсегда']] : [['Kailauz Plus', 'активна'], ['Магазин', plus.store], [plus.renews ? 'Следующая оплата' : 'До', plus.until]]);
 
 function Profile({ person }) {

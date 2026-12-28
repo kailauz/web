@@ -1,0 +1,104 @@
+.page {
+  --tone: var(--night);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: clip;
+  background: rgb(var(--tone));
+  color: #fff;
+  font-family: var(--font-onest), sans-serif;
+}
+.art { position: absolute; inset: 0 0 172px; background: center / cover no-repeat; }
+.art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(var(--tone), .92), rgba(var(--tone), .55) 34%, rgba(var(--tone), 0) 58%, rgba(var(--tone), 0) 84%, rgb(var(--tone)));
+}
+/* The engraving stands still at the bottom of the screen: the buttons that stay in view carry the same piece of it. */
+.flower, .long .actions::after {
+  background: rgb(var(--tone)) var(--flower) 0 100% / 100% auto;
+  background-blend-mode: luminosity;
+  opacity: .11;
+  pointer-events: none;
+}
+.flower { position: fixed; inset: 0; }
+/* Under a picture the flower goes on where the picture ends. */
+.beside { -webkit-mask-image: linear-gradient(transparent 71%, #000 83%); mask-image: linear-gradient(transparent 71%, #000 83%); }
+
+.header { position: relative; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px; font: 500 15px/20px var(--font-onest), sans-serif; }
+.header a { display: inline-flex; align-items: center; min-height: 44px; }
+.header img { display: block; width: 24px; height: 30px; object-fit: contain; }
+.lang { display: flex; gap: 14px; }
+.lang a { opacity: .6; }
+.lang a[aria-current='page'] { opacity: 1; }
+
+.main { position: relative; flex: 1; display: flex; flex-direction: column; }
+.who { padding: 24px 16px 0; text-align: center; }
+.who h1 { margin: 0; color: #FBF4E6; font-size: 32px; font-weight: 600; line-height: 40px; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.who p { margin: 4px 0 0; color: rgba(255, 255, 255, .86); font-size: 15px; line-height: 22px; }
+.who .strong { margin-top: 12px; color: #E8C98A; font-weight: 600; }
+.who .about { max-width: 326px; margin-inline: auto; white-space: pre-line; overflow-wrap: anywhere; text-wrap: balance; }
+.cover { display: block; width: 180px; height: 270px; margin: 0 auto 24px; border-radius: 8px; object-fit: cover; }
+.cover, .books img, .blank { box-shadow: 0 10px 24px rgba(12, 8, 6, .35); }
+/* Without a picture the words stand in the middle of the free space. */
+.plain .who { margin: auto 0; padding-top: 0; }
+
+.who .apart { margin-top: 12px; }
+
+/* A shelf and a review go on under the title; the buttons stay in view at the bottom of the screen. */
+.below { padding: 28px 16px 38px; }
+.books { display: grid; grid-template-columns: repeat(auto-fill, 106px); justify-content: space-between; gap: 20px 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 17px; }
+.books li { min-width: 0; }
+.books img, .blank { display: block; width: 106px; height: 159px; border-radius: 6px; object-fit: cover; }
+.books .blank { box-sizing: border-box; padding: 10px; overflow: hidden; background: linear-gradient(rgba(251, 244, 230, .18) 0 0); color: #FBF4E6; overflow-wrap: anywhere; white-space: normal; }
+.books b { display: -webkit-box; margin-top: 8px; overflow: hidden; font-weight: 500; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.books span { display: block; margin-top: 2px; overflow: hidden; color: rgba(251, 244, 230, .78); text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 899px) {
+  .long .who:has(.cover) { padding-top: 8px; }
+  .below:has(.review) { padding-block: 20px 0; }
+}
+.review { font-size: 15px; line-height: 24px; }
+.review p { margin: 12px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.by { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.by i { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 17px; font-style: normal; font-weight: 600; }
+.review .by p { margin: 0; }
+.by b { display: block; font-weight: 600; line-height: 20px; }
+.by span { display: block; color: rgba(251, 244, 230, .78); font-size: 13px; line-height: 18px; }
+.stars { display: flex; gap: 3px; }
+.veil { opacity: .75; filter: blur(5px); user-select: none; }
+
+.actions { display: grid; gap: 8px; margin-top: auto; padding: 0 16px max(30px, env(safe-area-inset-bottom)); }
+.plain .actions { margin-top: 0; }
+.long .actions { position: sticky; bottom: 0; padding-top: 10px; }
+.long .actions::before, .long .actions::after { content: ''; position: absolute; inset: 0; z-index: -1; -webkit-mask-image: linear-gradient(transparent, #000 10px); mask-image: linear-gradient(transparent, #000 10px); }
+.long .actions::before { background: rgb(var(--tone)); }
+.actions a { display: flex; align-items: center; justify-content: center; font-weight: 600; line-height: 20px; }
+.actions .download { height: 52px; border-radius: 26px; background: #FBF4E6; color: #26221F; font-size: 16px; }
+.actions .open { height: 44px; border-radius: 22px; background: linear-gradient(rgba(251, 244, 230, .18) 0 0) rgb(var(--tone)); color: #FBF4E6; font-size: 15px; }
+.actions .after { margin: 12px 0 0; color: rgba(251, 244, 230, .78); font-size: 13px; font-weight: 500; line-height: 18px; text-align: center; }
+.page a:focus-visible { outline-color: #fff; }
+
+@media (min-width: 900px) {
+  .page { --tone: var(--color); }
+  .art { inset: 0 0 0 50%; }
+  .art::after { background: linear-gradient(90deg, rgb(var(--tone)), rgba(var(--tone), 0) 45%); }
+  .flower { background-size: 560px auto; }
+  .beside { -webkit-mask-image: linear-gradient(90deg, #000 48%, transparent 66%); mask-image: linear-gradient(90deg, #000 48%, transparent 66%); }
+  .header { height: 88px; padding: 0 40px; }
+  .page:has(.long) .header { box-sizing: border-box; width: 100%; max-width: 1200px; margin: 0 auto; }
+  .main { justify-content: center; width: 480px; padding: 0 0 88px 40px; }
+  .who, .plain .who { margin: 0; padding: 0; text-align: left; }
+  .who h1 { font-size: 44px; line-height: 52px; }
+  .who .about, .cover { margin-left: 0; }
+  .actions, .plain .actions { width: 358px; margin-top: 32px; padding: 0; }
+  .long { display: grid; grid-template-columns: 440px minmax(0, 480px); grid-template-rows: auto 1fr; justify-content: space-between; align-content: start; box-sizing: border-box; width: 100%; max-width: 1200px; margin: 0 auto; padding: 48px 40px 88px; }
+  .long .below { grid-column: 2; grid-row: 1 / 3; padding: 0; }
+  .long .actions { position: static; align-content: start; }
+  .long .actions::before, .long .actions::after { content: none; }
+  .books { justify-content: start; gap: 20px 16px; }
+  /* The app is on the phone only. */
+  .actions .open, .actions .after { display: none; }
+}

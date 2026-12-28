@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { useAdmin } from '../../lib/admin/store';
-import { clock, day, number, plural } from '../../lib/admin/labels';
+import { clock, day, number, plural, word } from '../../lib/admin/labels';
+import { reportTitle } from '../../lib/admin/shape';
+import { ReportIcon } from './Reports';
 import { Top, checkCount, waitingTickets } from './Shell';
 import { Avatar, Badge, Cover, Empty, Meter, Pairs, cx, waitingFor } from './ui';
 
@@ -38,7 +40,7 @@ export default function Today() {
   );
   const rows = [
     ...waiting.slice(0, 2).map(ticketRow),
-    ...(can('reports') ? open.slice(0, 1).map((item) => <Todo key={item.id} href="/admin/reports" icon={<Cover src={book(item.book).cover} width={32} />} title={`Отзыв на «${book(item.book).title}»`} text={`Жалоба: ${item.reason.toLowerCase()}`} badge={<Badge tone="warn">Жалоба</Badge>} action="Посмотреть" />) : []),
+    ...(can('reports') ? open.slice(0, 1).map((item) => <Todo key={item.id} href="/admin/reports" icon={<ReportIcon report={item} width={32} />} title={reportTitle(item, book(item.book))} text={`Жалоба: ${item.reason.toLowerCase()}`} badge={<Badge tone="warn">Жалоба</Badge>} action="Посмотреть" />) : []),
     ...(can('books') ? added.slice(0, 1).map((item) => <Todo key={item.id} href={`/admin/check/new/${item.id}`} icon={<Cover src={item.cover} width={32} />} title={item.title} text={`Новая книга от читателя${item.similar && book(item.similar) ? ' · есть похожая в каталоге' : ''}`} badge={<Badge tone="lilac">Книга</Badge>} action="Проверить" />) : []),
     ...waiting.slice(2, 3).map(ticketRow),
     ...(can('merge') ? duplicates.slice(0, 1).map((item) => <Todo key={item.id} href={`/admin/check/duplicates/${item.id}`} icon={<Cover src={book(item.a).cover} width={32} />} title={book(item.a).title} text="Две карточки одной книги" badge={<Badge tone="lilac">Дубль</Badge>} action="Сравнить" />) : []),
@@ -50,7 +52,7 @@ export default function Today() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
           <Tile href="/admin/inbox" count={waiting.length} title="Обращения ждут ответа" text={waiting.length ? `Самое старое ${waiting[0].waiting}` : 'Всем ответили'} />
           <Tile href="/admin/check" count={checkCount(admin)} title="Книги на проверке" text={`${plural(added.length, 'новая', 'новые', 'новых')}, ${proposals.length + duplicates.length} правок и дублей`} />
-          <Tile href="/admin/reports" count={open.length} title={open.length === 1 ? 'Жалоба на отзыв' : 'Жалобы на отзывы'} text={open.length ? open[0].at[0].toUpperCase() + open[0].at.slice(1) : 'Все разобраны'} />
+          <Tile href="/admin/reports" count={open.length} title={word(open.length, 'Жалоба ждёт решения', 'Жалобы ждут решения', 'Жалоб ждут решения')} text={open.length ? open[0].at[0].toUpperCase() + open[0].at.slice(1) : 'Все разобраны'} />
           <Tile href="/admin/service" count={wait ? '–' : service.failed} title="Импорт с ошибкой" text={wait ? '–' : last ? `Последний прошёл ${last}` : 'Импортов ещё не было'} />
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 380px', gap: 16, alignItems: 'start', marginTop: 16 }}>
