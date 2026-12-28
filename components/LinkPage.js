@@ -39,7 +39,7 @@ export default function LinkPage({ lang, tone, path, title, description, type = 
         <meta property="og:title" content={title} />
         {description ? <meta property="og:description" content={description} /> : null}
         <meta property="og:url" content={`${SITE}${lang === 'en' ? '/en' : ''}${path}`} />
-        <meta property="og:image" content={image || `${SITE}/landing/share-${lang}-v2.jpg`} />
+        <meta property="og:image" content={image || `${SITE}/landing/share-${lang}-v3.jpg`} />
         <meta name="twitter:card" content={image ? 'summary' : 'summary_large_image'} />
         {/* Safari paints the bars around the page with the body's colour. */}
         <style>{`html body { background: rgb(${color}); }${art ? ` @media (max-width: 899px) { html body { background: rgb(${NIGHT}); } }` : ''}`}</style>
