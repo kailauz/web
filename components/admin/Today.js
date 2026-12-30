@@ -67,7 +67,7 @@ export default function Today() {
             </section>
             <section className={cx('card')}>
               <h2 className={cx('h')} style={{ marginBottom: 6 }}>Читатели</h2>
-              <Pairs items={[['Всего', readers.length], ['Новых за неделю', readers.filter((item) => item.joinedDays < 7).length], ['Читали сегодня', wait ? '–' : service.readToday], ['С Kailauz Plus', readers.filter((item) => item.plus).length], ['Книг добавлено сегодня', wait ? '–' : number(service.booksToday)]]} />
+              <Pairs items={[['Всего', readers.length], ['Новых за неделю', readers.filter((item) => item.joinedDays < 7).length], ['Читали сегодня', wait ? '–' : service.readToday], ['Книг добавлено сегодня', wait ? '–' : number(service.booksToday)]]} />
             </section>
           </div>
         </div>

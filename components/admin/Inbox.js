@@ -5,7 +5,7 @@ import { jpegOf } from '../../lib/admin/image';
 import { KIND, STATUS, STATUSES } from '../../lib/admin/labels';
 import { useAdmin, useSaving } from '../../lib/admin/store';
 import { Top, waitingTickets } from './Shell';
-import { Avatar, Badge, Button, Chips, Drawer, Empty, Field, Icon, Input, Pairs, Plus, Select, cx } from './ui';
+import { Avatar, Badge, Button, Chips, Drawer, Empty, Field, Icon, Input, Pairs, Select, cx } from './ui';
 
 const StatusBadge = ({ id }) => <Badge tone={STATUS[id][1]}>{STATUS[id][0]}</Badge>;
 
@@ -164,7 +164,7 @@ function About({ ticket }) {
     <aside className={cx('pane paper pad')}>
       {person ? (
         <>
-          <div className={cx('line')} style={{ gap: 12 }}><Avatar name={person.name} size="large" /><div style={{ minWidth: 0 }}><p className={cx('b nw')}>{person.name}</p>{person.handle && <p className={cx('s t3')} style={{ margin: '2px 0 6px' }}>{person.handle}</p>}{person.plus && <Plus />}</div></div>
+          <div className={cx('line')} style={{ gap: 12 }}><Avatar name={person.name} size="large" /><div style={{ minWidth: 0 }}><p className={cx('b nw')}>{person.name}</p>{person.handle && <p className={cx('s t3')} style={{ margin: '2px 0 6px' }}>{person.handle}</p>}</div></div>
           <Pairs items={[['Приложение', person.app], person.phone !== '–' && ['Телефон', person.phone], ['С нами', `с ${person.joined}`], ['Книг', person.books], ['Последний раз', person.seen.toLowerCase()]].filter(Boolean)} />
           <Link href={`/admin/readers/${person.id}`} shallow className={cx('btn white mid full')}>Открыть профиль</Link>
         </>

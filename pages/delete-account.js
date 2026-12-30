@@ -5,7 +5,7 @@ const copy = {
   "ru": {
     "title": "Как удалить аккаунт Kailauz",
     "back": "На главную",
-    "updated": "Последнее обновление: 25 декабря 2026",
+    "updated": "Последнее обновление: 30 декабря 2026",
     "intro": "Аккаунт и данные можно удалить в любой момент: в приложении или письмом.",
     "sections": [
       {
@@ -18,7 +18,7 @@ const copy = {
       },
       {
         "title": "Что будет дальше",
-        "body": "Доступ закрывается сразу, и 30 дней аккаунт можно восстановить. Потом мы удаляем:\n- аккаунт и библиотеку;\n- отзывы и фото;\n- обращения и записи о подписке."
+        "body": "Доступ закрывается сразу, и 30 дней аккаунт можно восстановить. Потом мы удаляем:\n- аккаунт и библиотеку;\n- отзывы и фото;\n- обращения."
       },
       {
         "title": "Удалить только часть данных",
@@ -30,14 +30,14 @@ const copy = {
       },
       {
         "title": "Что отменить отдельно",
-        "body": "Подписку в App Store или Google Play и новости сайта."
+        "body": "Новости сайта."
       }
     ]
   },
   "en": {
     "title": "Delete your Kailauz account",
     "back": "Back to home",
-    "updated": "Last updated: December 25, 2026",
+    "updated": "Last updated: December 30, 2026",
     "intro": "You can delete your account and data at any time, in the app or by email.",
     "sections": [
       {
@@ -50,7 +50,7 @@ const copy = {
       },
       {
         "title": "What happens next",
-        "body": "Access closes right away, and you can restore the account for 30 days. Then we delete:\n- the account and library;\n- reviews and photos;\n- support requests and subscription records."
+        "body": "Access closes right away, and you can restore the account for 30 days. Then we delete:\n- the account and library;\n- reviews and photos;\n- support requests."
       },
       {
         "title": "Delete only some data",
@@ -62,7 +62,7 @@ const copy = {
       },
       {
         "title": "Cancel separately",
-        "body": "An App Store or Google Play subscription and the website news."
+        "body": "The website news."
       }
     ]
   }

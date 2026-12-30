@@ -44,7 +44,6 @@ export function Cover({ src, width, empty }) {
 }
 
 export const Badge = ({ tone = 'quiet', children }) => <span className={cx('badge', tone)}>{children}</span>;
-export const Plus = () => <Badge tone="lilac">✦ Plus</Badge>;
 /** While `busy` the wagon runs in the button's own place, so nothing moves. */
 export const Button = ({ look, busy, disabled, children, ...rest }) => (
   <button type="button" className={cx('btn', look, busy && 'busy')} disabled={busy || disabled} aria-busy={busy || undefined} {...rest}><span>{children}</span>{busy && <i><Rails width={176} /></i>}</button>

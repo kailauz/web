@@ -4,16 +4,15 @@ import { api } from '../../lib/admin/api';
 import { eventOf } from '../../lib/admin/shape';
 import { STATUS, number } from '../../lib/admin/labels';
 import { useAdmin, useSaving } from '../../lib/admin/store';
-import { DeleteReaders, GiftDrawer, WriteDrawer, useRestrict } from './ReaderActions';
+import { DeleteReaders, WriteDrawer, useRestrict } from './ReaderActions';
 import { Top } from './Shell';
 import { ReaderRecap } from './YearRecap';
 import { PickTable, usePicked } from './table';
-import { Avatar, Badge, Button, Chips, Empty, Event, Loading, Pairs, Plus, Select, Small, cx } from './ui';
+import { Avatar, Badge, Button, Chips, Empty, Event, Loading, Pairs, Select, Small, cx } from './ui';
 
 const FILTERS = {
   all: () => true,
   fresh: (item) => item.joinedDays < 7,
-  plus: (item) => item.plus,
   away: (item) => item.seenDays >= 14,
   limited: (item) => item.restricted || item.hidden,
   leaving: (item) => item.deleting,
@@ -23,11 +22,10 @@ const SORTS = { active: (a, b) => b.seenAt - a.seenAt, fresh: (a, b) => b.joined
 const Mark = ({ person }) => {
   if (person.deleting) return <Badge tone="bad">Удалится {person.deleting}</Badge>;
   if (person.restricted) return <Badge tone="warn">Без публикаций</Badge>;
-  return person.plus ? <Plus /> : <span className={cx('t3')}>Free</span>;
+  return <span className={cx('t3')}>–</span>;
 };
 
 function Actions({ drawer, ids, onClose, onDone }) {
-  if (drawer === 'gift') return <GiftDrawer ids={ids} onClose={onClose} onDone={onDone} />;
   if (drawer === 'write') return <WriteDrawer ids={ids} onClose={onClose} onDone={onDone} />;
   if (drawer === 'delete') return <DeleteReaders ids={ids} onClose={onClose} onDone={onDone} />;
   return null;
@@ -51,7 +49,7 @@ function List({ open }) {
     ['С нами', (item) => item.joined],
     ['Заходил', (item) => item.seen],
     ['Приложение', (item) => item.app],
-    ['Подписка', (item) => <Mark person={item} />],
+    ['Ограничения', (item) => <Mark person={item} />],
     ['Обращений', (item) => tickets.filter((ticket) => ticket.reader === item.id && !ticket.fromTeam).length, 'num'],
   ].filter(Boolean);
   return (
@@ -64,13 +62,12 @@ function List({ open }) {
               <span className={cx('b')} style={{ marginRight: 8 }}>Выбрано {chosen.length}</span>
               {chosen.length < rows.length && <button type="button" className={cx('c accent')} style={{ marginRight: 8 }} onClick={picked.all}>Выбрать всех {rows.length}</button>}
               <button type="button" className={cx('c t2')} onClick={picked.clear}>Снять выбор</button><span className={cx('grow')} />
-              {can('gift') && <Button look="mid" disabled={leaving} onClick={() => setDrawer('gift')}>Подарить Plus</Button>}
               <Button look="white mid" disabled={leaving} onClick={() => setDrawer('write')}>Написать</Button>
               {can('reports') && <Button look="white mid" busy={saving} onClick={async () => { if (await restrict(chosen, !allRestricted)) picked.clear(); }}>{allRestricted ? 'Разрешить публикации' : 'Запретить публикации'}</Button>}
               {can('accounts') && <Button look="white mid redText" disabled={leaving} onClick={() => setDrawer('delete')}>Удалить</Button>}
             </div>
           ) : (
-            <Chips wide value={filter} onChange={setFilter} items={[['all', 'Все', number(readers.length)], ['fresh', 'Новые за неделю'], ['plus', 'С Plus'], ['away', 'Не заходили 14 дней'], ['limited', 'С ограничениями'], ['leaving', 'Удаляются']]}>
+            <Chips wide value={filter} onChange={setFilter} items={[['all', 'Все', number(readers.length)], ['fresh', 'Новые за неделю'], ['away', 'Не заходили 14 дней'], ['limited', 'С ограничениями'], ['leaving', 'Удаляются']]}>
               <span className={cx('grow')} /><Select look="mid" label="Порядок" value={sort} onChange={setSort} options={[['active', 'Сначала активные'], ['fresh', 'Сначала новые'], ['books', 'Больше книг']]} />
             </Chips>
           )}
@@ -81,8 +78,6 @@ function List({ open }) {
     </>
   );
 }
-
-const subscription = (plus) => (plus.source === 'gift' ? [['Kailauz Plus', 'подарок'], ['До', plus.until || 'навсегда']] : [['Kailauz Plus', 'активна'], ['Магазин', plus.store], [plus.renews ? 'Следующая оплата' : 'До', plus.until]]);
 
 function Profile({ person }) {
   const { tickets, can, say, reloadReaders } = useAdmin();
@@ -104,7 +99,6 @@ function Profile({ person }) {
             {(person.deleting || person.restricted) && <div><Mark person={person} /></div>}
             <Pairs items={facts} />
             <Button look="full" disabled={Boolean(person.deleting)} onClick={() => setDrawer('write')}>Написать</Button>
-            {can('gift') && <Button look="white full" disabled={Boolean(person.deleting)} onClick={() => setDrawer('gift')}>Подарить Plus</Button>}
           </section>
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}><Small count={person.books} text="книг" /><Small count={person.finished} text="прочитано" /><Small count={person.reviews} text="отзывов" /><Small count={person.shelves} text="полки" /></div>
@@ -112,7 +106,6 @@ function Profile({ person }) {
             <p className={cx('s t3')}>Личные заметки, цитаты и закрытые отзывы читателя здесь не показываются.</p>
           </div>
           <div style={{ display: 'grid', gap: 16 }}>
-            <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 6 }}>Подписка</h2><Pairs items={person.plus ? subscription(person.plus) : [['Kailauz Plus', 'нет']]} /></section>
             {can('recap') && <ReaderRecap id={person.id} style={card} />}
             {own.length > 0 && <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 10 }}>Обращения</h2>{own.map((item) => <Link key={item.id} href={`/admin/inbox/${item.id}`} shallow style={{ display: 'block' }}><Event title={`№${item.id} ${item.title}`} text={STATUS[item.status][0]} at={item.at} /></Link>)}</section>}
             {can('reports') && <section className={cx('card')} style={{ ...card, display: 'grid', gap: 10 }}>

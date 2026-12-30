@@ -270,7 +270,6 @@ export default function Landing({ lang, fonts }) {
           <section className={styles.end}>
             <i className={styles.endFlower} />
             <h2 className={styles.reveal}>{t.end}</h2>
-            <p className={styles.reveal}>{t.endText}</p>
             <div className={styles.reveal}><StoreBadges soon={t.soon} /></div>
             <footer>
               <span>© 2026 kailauz</span>
