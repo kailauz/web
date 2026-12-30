@@ -25,13 +25,13 @@ function useRecap() {
     const timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, REFRESH_MS);
     return () => clearInterval(timer);
   }, [load]);
-  return [recap, busy, run];
+  return [recap, busy, run, load];
 }
 
 export default function YearRecap({ style }) {
   const { can } = useAdmin();
-  const [recap, busy, run] = useRecap();
-  const wait = waitingFor(recap);
+  const [recap, busy, run, load] = useRecap();
+  const wait = waitingFor(recap, load);
   if (wait) return <section className={cx('card')} style={style}>{wait}</section>;
   const { year, state, ready, total, turned_on_at: since, people } = recap;
   return (
@@ -54,8 +54,8 @@ export default function YearRecap({ style }) {
 
 /** The reader's own switch on their card: it wins over the lever. */
 export function ReaderRecap({ id, style }) {
-  const [recap, busy, run] = useRecap();
-  const wait = waitingFor(recap);
+  const [recap, busy, run, load] = useRecap();
+  const wait = waitingFor(recap, load);
   if (wait) return <section className={cx('card')} style={style}>{wait}</section>;
   return (
     <section className={cx('card')} style={style}>

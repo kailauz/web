@@ -205,7 +205,7 @@ export default function Inbox({ path: [, id], open }) {
                   <p className={cx('s t3 nw')} style={{ marginTop: 3 }}>{last.report?.[0]?.[1] ?? last.text}</p>
                   <span className={cx('line')} style={{ marginTop: 8 }}>
                     {item.urgent && <Badge tone="bad">Срочно</Badge>}{item.kind === 'mail' ? <Badge>Письмо</Badge> : <StatusBadge id={item.status} />}
-                    <span className={cx('grow')} />{item.assignee && <Avatar name={member(item.assignee)?.name || ''} size="small" />}{item.unread && <span className={cx('dot')} />}
+                    <span className={cx('grow')} />{member(item.assignee) && <Avatar name={member(item.assignee).name} size="small" />}{item.unread && <span className={cx('dot')} />}
                   </span>
                 </span>
               </button>

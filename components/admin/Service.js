@@ -17,7 +17,7 @@ export default function Service() {
     document.addEventListener('visibilitychange', look);
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look); };
   }, [reloadService]);
-  const wait = waitingFor(service);
+  const wait = waitingFor(service, reloadService);
   if (wait) return <><Top title="Сервис" /><div className={cx('scroll')}>{wait}</div></>;
   const title = { padding: '16px 24px 8px' };
   const card = { padding: '16px 20px' };

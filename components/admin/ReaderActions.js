@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { plural } from '../../lib/admin/labels';
 import { useAdmin, useSaving } from '../../lib/admin/store';
-import { Avatar, Button, Chips, Drawer, Field, Input, Select, SwitchRow, cx } from './ui';
+import { Avatar, Button, Drawer, Field, Input, Select, Will, cx } from './ui';
 
 const names = (people) => people.map((item) => item.name).join(', ');
 const useChosen = (ids) => useAdmin().readers.filter((item) => ids.includes(item.id));
@@ -55,7 +55,22 @@ export function WriteDrawer({ ids, onClose, onDone = onClose }) {
   );
 }
 
-/** Closing or opening reviews and comments; the same action for one person and for many. The first of the pair: it is being saved. */
+const CLOSED = [['Новые отзывы', 'И полки тоже: их будет видеть только автор'], ['Старые отзывы', 'Останутся видны. После правки отзыв увидит только автор'], ['Комментарии', 'Новые не отправятся'], ['Уведомление', 'Не придёт. Напишите сами, если нужно'], ['Вернуть', 'Кнопкой «Разрешить публикации»']];
+/** Before reviews and comments are closed: what changes for the reader. */
+export function RestrictDrawer({ ids, onClose, onDone = onClose }) {
+  const [saving, restrict] = useRestrict();
+  const people = useChosen(ids), many = people.length > 1;
+  const close = async () => { if (await restrict(people, true)) onDone(); };
+  return (
+    <Drawer title="Запретить публикации?" pair onClose={onClose} footer={<><Button look="white" disabled={saving} onClick={onClose}>Отмена</Button><Button look="red" busy={saving} onClick={close}>Запретить</Button></>}>
+      {many && <People people={people} />}
+      <p>{many ? 'Они смогут' : `${people[0]?.name} сможет`} читать, отмечать книги и писать для себя.</p>
+      <Will title="Что изменится" items={CLOSED} />
+    </Drawer>
+  );
+}
+
+/** Closing (after `RestrictDrawer`) or opening reviews and comments; the same action for one person and for many. The first of the pair: it is being saved. */
 export function useRestrict() {
   const [busy, run] = useSaving(useAdmin().reloadReaders);
   return [busy !== null, (people, closed) => run('publishing', 'POST', 'readers/publishing', { body: { ids: people.map((item) => item.id), closed }, done: closed ? 'Запретили' : 'Разрешили' })];

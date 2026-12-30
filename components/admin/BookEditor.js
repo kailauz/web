@@ -56,15 +56,19 @@ function Editor({ book, onClose, onMerge, onSaved }) {
 }
 
 const REASONS = [['in_catalog', 'Уже есть в каталоге'], ['not_a_book', 'Это не книга'], ['rules', 'Нарушает правила'], ['mistake', 'Добавлена по ошибке']];
+/** The same people, in whatever order they are named. */
+const people = (author) => author.toLowerCase().replace(/ё/g, 'е').split(',').map((name) => name.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()).sort().join();
 /** A book leaves the catalog, the readers' own records never do. */
 export function DeleteBooks({ ids, onClose, onDone, onSaved }) {
   const { books, book, reloadBooks } = useAdmin();
-  const [busy, run] = useSaving(async () => { await Promise.all([reloadBooks(), onSaved?.()]); });
+  const [busy, run] = useSaving(async () => { await Promise.all([reloadBooks([], { pairs: true }), onSaved?.()]); });
   const chosen = books.filter((item) => ids.includes(item.id));
   const readers = chosen.reduce((sum, item) => sum + item.readers, 0);
   const twin = chosen.length === 1 && chosen[0].similar ? book(chosen[0].similar) : null;
-  const [fate, setFate] = useState(twin ? 'replace' : 'keep');
-  const [reason, setReason] = useState(REASONS[0][0]);
+  const [fate, setFate] = useState('keep');
+  const [picked, setPicked] = useState(null);
+  const reason = picked ?? (fate === 'replace' ? 'in_catalog' : 'mistake');
+  const sameAuthor = twin && people(twin.author) === people(chosen[0].author);
   const [tell, setTell] = useState(true);
   const erase = async () => {
     const body = { ids, reason, tell: tell && readers > 0, ...(twin && fate === 'replace' ? { replace: twin.id } : {}) };
@@ -72,16 +76,18 @@ export function DeleteBooks({ ids, onClose, onDone, onSaved }) {
   };
   return (
     <Drawer title={chosen.length > 1 ? `Удалить ${plural(chosen.length, 'книгу', 'книги', 'книг')}?` : 'Удалить книгу?'} pair onClose={onClose} footer={<><Button look="white" disabled={busy !== null} onClick={onClose}>Отмена</Button><Button look="red" busy={busy !== null} onClick={erase}>Удалить</Button></>}>
-      <div style={{ display: 'grid', gap: 12 }}>{chosen.map((item) => <div key={item.id} className={cx('line')} style={{ gap: 16 }}><Cover src={item.cover} width={chosen.length > 1 ? 32 : 56} /><div style={{ minWidth: 0 }}><p className={cx('b')}>{item.title}</p><p className={cx('s t3')} style={{ marginTop: 4 }}>{item.readers ? `Она в библиотеке у ${plural(item.readers, 'читателя', 'читателей', 'читателей')}` : 'Её нет ни у кого в библиотеке'}</p></div></div>)}</div>
+      <div style={{ display: 'grid', gap: 12 }}>{chosen.map((item) => <div key={item.id} className={cx('line')} style={{ gap: 16 }}><Cover src={item.cover} width={chosen.length > 1 ? 32 : 56} /><div style={{ minWidth: 0 }}><p className={cx('b')}>{item.title}</p>{chosen.length === 1 && item.author && <p className={cx('s t2')} style={{ marginTop: 4 }}>{item.author}</p>}<p className={cx('s t3')} style={{ marginTop: 4 }}>{item.readers ? `Она в библиотеке у ${plural(item.readers, 'читателя', 'читателей', 'читателей')}` : 'Её нет ни у кого в библиотеке'}</p></div></div>)}</div>
       {readers > 0 && (
         <div role="radiogroup" aria-label="Что будет с книгой у читателя" style={{ display: 'grid', gap: 12 }}>
           <p className={cx('c t3')}>Что будет с книгой у читателя</p>
-          {twin && <Choice on={fate === 'replace'} title="Заменить книгой из каталога" text={`«${twin.title}», ${twin.author}. Статус, оценка и заметки сохранятся`} onChoose={() => setFate('replace')} />}
           <Choice on={fate === 'keep'} title="Оставить только у него" text="Из общего каталога книга пропадёт, личная запись останется" onChoose={() => setFate('keep')} />
+          {twin && <Choice on={fate === 'replace'} title="Заменить книгой из каталога" text={`«${twin.title}», ${twin.author}. Статус, оценка и заметки перейдут к ней`} onChoose={() => setFate('replace')} />}
+          {twin && !sameAuthor && <p className={cx('notice')}>У книги в каталоге другой автор. Заменяйте, только если это одна и та же книга.</p>}
         </div>
       )}
-      <Field label="Причина"><Select look="full" value={reason} onChange={setReason} options={REASONS} /></Field>
+      <Field label="Причина"><Select look="full" value={reason} onChange={setPicked} options={REASONS} /></Field>
       {readers > 0 && <SwitchRow label="Сообщить читателю" on={tell} onChange={setTell} />}
+      <p className={cx('s t3')} style={{ marginTop: 'auto' }}>Удаление можно отменить в «Журнале» 30 дней</p>
     </Drawer>
   );
 }

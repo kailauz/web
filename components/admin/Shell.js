@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
-import { ROLE, plural } from '../../lib/admin/labels';
+import { ROLE, SECTION, plural } from '../../lib/admin/labels';
 import { useAdmin, useBookSearch, useClubSearch } from '../../lib/admin/store';
 import { Avatar, Cover, Icon, cx } from './ui';
 
 /** Who has waited longest comes first. */
 export const waitingTickets = (tickets) => tickets.filter((ticket) => ticket.waiting).sort((a, b) => new Date(a.since) - new Date(b.since));
-export const checkCount = ({ added, proposals, duplicates }) => added.length + proposals.length + duplicates.length;
+/** null while the possible duplicates are on their way. */
+export const checkCount = ({ added, proposals, duplicates, pairs, failed }) => (duplicates || failed.includes('duplicates') ? added.length + proposals.length + pairs : null);
 
 /** One search for everything: a reader, a book, a club or a request by its number. */
 function Search() {
@@ -59,16 +60,16 @@ export function Shell({ section, onSignOut, children }) {
   const { me, toast, can } = admin;
   const [menu, setMenu] = useState(false);
   const nav = [
-    ['', 'Сегодня', 'home'], ['inbox', 'Обращения', 'chat', waitingTickets(admin.tickets).length], can('books') && ['check', 'Проверка книг', 'check', checkCount(admin)], can('reports') && ['reports', 'Жалобы', 'flag', admin.reports.filter((item) => !item.decision).length], null,
-    ['readers', 'Читатели', 'user'], ['books', 'Книги', 'book'], null,
-    ['service', 'Сервис', 'gauge'], ['log', 'Журнал', 'list'], can('team') && ['team', 'Команда', 'team'],
+    ['', 'home'], ['inbox', 'chat', waitingTickets(admin.tickets).length], can('books') && ['check', 'check', checkCount(admin)], can('reports') && ['reports', 'flag', admin.reports.filter((item) => !item.decision).length], null,
+    ['readers', 'user'], ['books', 'book'], null,
+    ['service', 'gauge'], ['log', 'list'], can('team') && ['team', 'team'],
   ].filter((item) => item !== false);
   return (
     <div className={cx('app')}>
       <nav className={cx('side')} aria-label="Разделы">
         <div className={cx('logo h')}>Kailauz</div>
         {nav.map((item, index) => (item
-          ? <Link key={item[0]} href={`/admin/${item[0]}`} shallow className={cx('nav', item[0] === section && 'on')} aria-current={item[0] === section ? 'page' : undefined}><Icon name={item[2]} /><span>{item[1]}</span>{item[3] > 0 && <b>{item[3]}</b>}</Link>
+          ? <Link key={item[0]} href={`/admin/${item[0]}`} shallow className={cx('nav', item[0] === section && 'on')} aria-current={item[0] === section ? 'page' : undefined}><Icon name={item[1]} /><span>{SECTION[item[0]]}</span>{item[2] > 0 && <b>{item[2]}</b>}</Link>
           : <div key={`line-${index}`} className={cx('sep')} />))}
         <div className={cx('anchor')} style={{ marginTop: 'auto' }}>
           {menu && <div className={cx('pop')} style={{ left: 0, right: 0, bottom: 'calc(100% + 8px)' }}><button type="button" className={cx('popItem')} onClick={onSignOut}>Выйти</button></div>}

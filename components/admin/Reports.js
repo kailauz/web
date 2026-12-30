@@ -3,17 +3,17 @@ import { dayFull, listed, plural, when } from '../../lib/admin/labels';
 import { low, reportTitle } from '../../lib/admin/shape';
 import { useAdmin, useSaving } from '../../lib/admin/store';
 import Club from './Club';
-import { WriteDrawer, useRestrict } from './ReaderActions';
+import { RestrictDrawer, WriteDrawer, useRestrict } from './ReaderActions';
 import { Top } from './Shell';
-import { Avatar, Badge, Button, Chips, Choice, Cover, Empty, Pairs, cx } from './ui';
+import { Avatar, Badge, Button, Chips, Choice, Cover, Empty, Pairs, Will, cx } from './ui';
 
-const KEEP = 'Правила не нарушены';
-const AUTHOR = 'Его будет видеть только автор';
+const KEEP = 'Правила не нарушены. Автору не сообщим';
+const AUTHOR = 'Его будет видеть только автор. Автор получит уведомление';
 /** What can be done with each kind: the decision, its words and the mark in the list once it is taken. */
 const DECISIONS = {
-  review: [['spoiler', 'Закрыть спойлером', 'Отзыв останется, выделенное место откроется по нажатию', 'Отзыв закрыт спойлером'], ['hide', 'Скрыть отзыв', AUTHOR, 'Отзыв скрыт'], ['keep', 'Оставить как есть', KEEP, 'Отзыв оставлен']],
+  review: [['spoiler', 'Закрыть спойлером', 'Отметьте место в тексте отзыва. Читатели откроют его по нажатию. Автору не сообщим', 'Отзыв закрыт спойлером'], ['hide', 'Скрыть отзыв', AUTHOR, 'Отзыв скрыт'], ['keep', 'Оставить как есть', KEEP, 'Отзыв оставлен']],
   comment: [['hide', 'Скрыть комментарий', AUTHOR, 'Комментарий скрыт'], ['keep', 'Оставить как есть', KEEP, 'Комментарий оставлен']],
-  shelf: [['hide', 'Скрыть полку', 'Её будет видеть только автор', 'Полка скрыта'], ['keep', 'Оставить как есть', KEEP, 'Полка оставлена']],
+  shelf: [['hide', 'Скрыть полку', 'Её будет видеть только автор. Автор получит уведомление', 'Полка скрыта'], ['keep', 'Оставить как есть', KEEP, 'Полка оставлена']],
   profile: [['hide', 'Скрыть профиль', 'Его не увидят другие читатели', 'Профиль скрыт'], ['keep', 'Оставить как есть', KEEP, 'Профиль оставлен']],
   club: [['hide', 'Закрыть клуб', 'Создатель не сможет его вернуть, книги и отзывы у людей останутся', 'Клуб закрыт'], ['unlist', 'Убрать из поиска', 'Участники останутся, новые войдут только по приглашению', 'Клуб убран из поиска'], ['keep', 'Оставить как есть', KEEP, 'Клуб оставлен']],
   club_message: [['hide', 'Скрыть сообщение', 'В чате будет «Сообщение удалено», ответы останутся', 'Сообщение скрыто'], ['keep', 'Оставить как есть', KEEP, 'Сообщение оставлено']],
@@ -81,15 +81,15 @@ function Marked({ text, closed, places, onChange }) {
   );
 }
 
-function Report({ report, onNext, onClub }) {
+function Report({ report, onNext, onDone, onClub }) {
   const { book, reader, reloadBooks, say } = useAdmin();
-  const [busy, run] = useSaving(reloadBooks);
+  const [busy, run] = useSaving(() => { onDone(); return reloadBooks(); });
   const [places, setPlaces] = useState([]);
   const [saving, restrict] = useRestrict();
   const { type, by } = report;
   const decisions = DECISIONS[type];
-  const [decision, setDecision] = useState(report.decision || decisions[0][0]);
-  const [writing, setWriting] = useState(false);
+  const [decision, setDecision] = useState(report.decision || null);
+  const [drawer, setDrawer] = useState(null);
   const about = book(report.book);
   const author = reader(report.author);
   const [title, under, below] = subjectOf(report, about, author?.handle);
@@ -106,21 +106,24 @@ function Report({ report, onNext, onClub }) {
             <div className={cx('line')} style={{ gap: 16 }}><ReportIcon report={report} width={56} /><div style={{ minWidth: 0 }}><p className={cx('b')}>{title}</p>{under && <p className={cx('s t3')} style={{ marginTop: 4 }}>{under}</p>}</div></div>
             {report.text && <Marked text={report.text} closed={review ? report.about.spoilers : []} places={places} onChange={decision === 'spoiler' ? setPlaces : null} />}
             {below && <p className={cx('s t3')} style={{ marginTop: 12 }}>{below}</p>}
+            {decision === 'spoiler' && places.length > 0 && <p className={cx('s t2')} style={{ marginTop: 12 }}>Розовое закроем спойлером. Нажатие на него снимет отметку</p>}
           </div>
           <p className={cx('c t3')}>Что сделать</p>
           <div role="radiogroup" aria-label="Что сделать" style={{ display: 'grid', gap: 16 }}>{decisions.map(([id, name, text]) => <Choice key={id} on={decision === id} title={name} text={text} onChoose={() => setDecision(id)} />)}</div>
+          <Will title="При любом решении" items={[[listed(by), by.length > 1 ? 'Узнают, что жалобу рассмотрели' : 'Узнает, что жалобу рассмотрели'], ['Вернуть', 'В «Журнале», 30 дней']]} />
         </div>
-        <div className={cx('foot')}><Button busy={busy !== null} disabled={decision === report.decision && !places.length} onClick={apply}>Применить</Button><span className={cx('grow')} />{onNext && <Button look="white" onClick={onNext}>Дальше</Button>}</div>
+        <div className={cx('foot')}><Button busy={busy !== null} disabled={!decision || (decision === report.decision && !places.length)} onClick={apply}>Применить</Button><span className={cx('grow')} />{onNext && <Button look="white" disabled={busy !== null} onClick={onNext}>Пропустить</Button>}</div>
       </section>
       <aside className={cx('pane paper pad')}>
         <p className={cx('c t3')}>{WHO[type] || 'Автор'}</p>
         <div className={cx('line')} style={{ gap: 12 }}><Avatar name={report.name} size="large" /><div style={{ minWidth: 0 }}><p className={cx('b nw')}>{report.name}</p>{author?.handle && <p className={cx('s t3')} style={{ marginTop: 2 }}>{author.handle}</p>}</div></div>
         {author && <Pairs items={[['С нами', `с ${author.joined}`], countOf(report, author), ['Жалоб раньше', report.earlier], ['Скрыто', report.hidden]]} />}
         {type === 'club' && <Button look="white mid full" onClick={onClub}>Открыть клуб</Button>}
-        {author && <Button look="white mid full" onClick={() => setWriting(true)}>{{ club: 'Написать создателю', profile: 'Написать' }[type] || 'Написать автору'}</Button>}
-        {author && <Button look="white mid full redText" busy={saving} onClick={() => restrict([author], !author.restricted)}>{author.restricted ? 'Разрешить публикации' : 'Запретить публикации'}</Button>}
+        {author && <Button look="white mid full" onClick={() => setDrawer('write')}>{{ club: 'Написать создателю', profile: 'Написать' }[type] || 'Написать автору'}</Button>}
+        {author && <Button look="white mid full redText" busy={saving} onClick={() => (author.restricted ? restrict([author], false) : setDrawer('restrict'))}>{author.restricted ? 'Разрешить публикации' : 'Запретить публикации'}</Button>}
       </aside>
-      {writing && <WriteDrawer ids={[author.id]} onClose={() => setWriting(false)} />}
+      {drawer === 'write' && <WriteDrawer ids={[author.id]} onClose={() => setDrawer(null)} />}
+      {drawer === 'restrict' && <RestrictDrawer ids={[author.id]} onClose={() => setDrawer(null)} />}
     </>
   );
 }
@@ -128,17 +131,26 @@ function Report({ report, onNext, onClub }) {
 function Queue({ id, open }) {
   const { reports, book, reader } = useAdmin();
   const [tab, setTab] = useState(reports.find((item) => item.id === id)?.decision ? 'done' : 'open');
-  const lists = { open: reports.filter((item) => !item.decision), done: reports.filter((item) => item.decision) };
+  /** Decided here: gone from the open ones at once, before the list comes anew. */
+  const [gone, setGone] = useState([]);
+  const lists = { open: reports.filter((item) => !item.decision && !gone.includes(item.id)), done: reports.filter((item) => item.decision) };
   const items = lists[tab];
-  const at = Math.max(0, items.findIndex((item) => item.id === id));
+  const at = id ? items.findIndex((item) => item.id === id) : 0;
   const current = items[at];
+  const pick = (next) => { setTab(next); open('reports'); };
+  const done = () => {
+    if (tab === 'done') return;
+    const rest = items.filter((item) => item !== current);
+    setGone((now) => [...now, current.id]);
+    open(rest.length ? `reports/${rest[at % rest.length].id}` : 'reports');
+  };
   const whose = (item) => (item.type === 'profile' ? reader(item.author)?.handle : `${WHO[item.type] || 'Автор'} ${item.name}`);
   return (
     <>
       <Top title="Жалобы" />
       <div className={cx('body')} style={{ gridTemplateColumns: current ? 'var(--list) minmax(0, 1fr) var(--facts)' : 'var(--list) minmax(0, 1fr)' }}>
         <section className={cx('pane paper')}>
-          <Chips value={tab} onChange={setTab} items={[['open', 'Открытые', lists.open.length], ['done', 'Решённые']]} />
+          <Chips value={tab} onChange={pick} items={[['open', 'Открытые', lists.open.length], ['done', 'Решённые']]} />
           {items.map((item) => (
             <button key={item.id} type="button" className={cx('row withCover', item === current && 'on')} onClick={() => open(`reports/${item.id}`)}>
               <ReportIcon report={item} width={40} />
@@ -146,7 +158,7 @@ function Queue({ id, open }) {
             </button>
           ))}
         </section>
-        {current ? <Report key={`${current.id}${current.decision}`} report={current} onClub={() => open(`reports/club/${current.id}`)} onNext={items.length > 1 ? () => open(`reports/${items[(at + 1) % items.length].id}`) : null} /> : <div className={cx('pane')}><Empty /></div>}
+        {current ? <Report key={`${current.id}${current.decision}`} report={current} onDone={done} onClub={() => open(`reports/club/${current.id}`)} onNext={items.length > 1 ? () => open(`reports/${items[(at + 1) % items.length].id}`) : null} /> : <div className={cx('pane')}><Empty text={id ? 'Ничего не нашли' : undefined} /></div>}
       </div>
     </>
   );

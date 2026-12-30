@@ -4,7 +4,7 @@ import { api } from '../../lib/admin/api';
 import { eventOf } from '../../lib/admin/shape';
 import { STATUS, number } from '../../lib/admin/labels';
 import { useAdmin, useSaving } from '../../lib/admin/store';
-import { DeleteReaders, WriteDrawer, useRestrict } from './ReaderActions';
+import { DeleteReaders, RestrictDrawer, WriteDrawer, useRestrict } from './ReaderActions';
 import { Top } from './Shell';
 import { ReaderRecap } from './YearRecap';
 import { PickTable, usePicked } from './table';
@@ -28,6 +28,7 @@ const Mark = ({ person }) => {
 function Actions({ drawer, ids, onClose, onDone }) {
   if (drawer === 'write') return <WriteDrawer ids={ids} onClose={onClose} onDone={onDone} />;
   if (drawer === 'delete') return <DeleteReaders ids={ids} onClose={onClose} onDone={onDone} />;
+  if (drawer === 'restrict') return <RestrictDrawer ids={ids} onClose={onClose} onDone={onDone} />;
   return null;
 }
 
@@ -63,7 +64,7 @@ function List({ open }) {
               {chosen.length < rows.length && <button type="button" className={cx('c accent')} style={{ marginRight: 8 }} onClick={picked.all}>Выбрать всех {rows.length}</button>}
               <button type="button" className={cx('c t2')} onClick={picked.clear}>Снять выбор</button><span className={cx('grow')} />
               <Button look="white mid" disabled={leaving} onClick={() => setDrawer('write')}>Написать</Button>
-              {can('reports') && <Button look="white mid" busy={saving} onClick={async () => { if (await restrict(chosen, !allRestricted)) picked.clear(); }}>{allRestricted ? 'Разрешить публикации' : 'Запретить публикации'}</Button>}
+              {can('reports') && <Button look="white mid" busy={saving} onClick={async () => { if (!allRestricted) setDrawer('restrict'); else if (await restrict(chosen, false)) picked.clear(); }}>{allRestricted ? 'Разрешить публикации' : 'Запретить публикации'}</Button>}
               {can('accounts') && <Button look="white mid redText" disabled={leaving} onClick={() => setDrawer('delete')}>Удалить</Button>}
             </div>
           ) : (
@@ -110,7 +111,7 @@ function Profile({ person }) {
             {own.length > 0 && <section className={cx('card')} style={card}><h2 className={cx('h')} style={{ marginBottom: 10 }}>Обращения</h2>{own.map((item) => <Link key={item.id} href={`/admin/inbox/${item.id}`} shallow style={{ display: 'block' }}><Event title={`№${item.id} ${item.title}`} text={STATUS[item.status][0]} at={item.at} /></Link>)}</section>}
             {can('reports') && <section className={cx('card')} style={{ ...card, display: 'grid', gap: 10 }}>
               <h2 className={cx('h')}>Ограничения</h2><p className={cx('s t3')}>Каждое действие попадёт в «Журнал»</p>
-              <Button look="white mid full" busy={saving} onClick={() => restrict([person], !person.restricted)}>{person.restricted ? 'Разрешить публикации' : 'Запретить публикации'}</Button>
+              <Button look="white mid full" busy={saving} onClick={() => (person.restricted ? restrict([person], false) : setDrawer('restrict'))}>{person.restricted ? 'Разрешить публикации' : 'Запретить публикации'}</Button>
               <Button look="white mid full" busy={busy === 'profile'} onClick={() => run('profile', 'POST', 'readers/profile', { body: { ids: [person.id], hidden: !person.hidden }, done: person.hidden ? 'Вернули' : 'Скрыли' })}>{person.hidden ? 'Вернуть профиль' : 'Скрыть профиль'}</Button>
               {can('accounts') && (person.deleting
                 ? <Button look="white mid full" busy={busy === 'restore'} onClick={() => run('restore', 'POST', 'readers/restore', { body: { ids: [person.id] }, done: 'Восстановили' })}>Восстановить аккаунт</Button>

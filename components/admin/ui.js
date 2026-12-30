@@ -17,6 +17,7 @@ const PATHS = {
   team: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c.6-3.5 3-5 6-5s5.4 1.5 6 5M16 4.5a3.5 3.5 0 0 1 0 6.5M18 15.5c1.7.7 2.7 2.2 3 4.5',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   clip: 'M19 11l-7.5 7.5a4.5 4.5 0 0 1-6.4-6.4L13 4.3a3 3 0 0 1 4.3 4.3l-7.7 7.7a1.5 1.5 0 0 1-2.2-2.2L14 7.5',
+  minus: 'M6 12h12',
   left: 'M15 6l-6 6 6 6',
   right: 'M9 6l6 6-6 6',
   close: 'M6 6l12 12M18 6L6 18',
@@ -91,7 +92,7 @@ export function Choice({ on, title, text, onChoose }) {
   );
 }
 
-export const Pairs = ({ items }) => <div>{items.map(([key, value]) => <div key={key} className={cx('kv')}><span>{key}</span><span>{value}</span></div>)}</div>;
+export const Pairs = ({ items }) => <div>{items.map(([key, value], index) => <div key={index} className={cx('kv')}><span>{key}</span><span>{value}</span></div>)}</div>;
 export function Meter({ item: [name, value, percent] }) {
   return (
     <div className={cx('meter')}>
@@ -172,8 +173,35 @@ export const Rails = ({ width }) => (
 );
 /** The wagons of the app: running ones while something loads, an empty one where there is nothing. */
 export const Loading = () => <div className={cx('state')} role="status" aria-label="Загрузка"><div className={cx('rails')}><Rails width={390} /></div></div>;
-/** What stands in the place of the service's numbers until they came; null when they are here. */
-export const waitingFor = (service) => (!service ? <Loading /> : service.problem ? <p className={cx('notice error')} role="alert">{service.problem}</p> : null);
+/** The plug of the app out of its socket: something did not load. A press on it asks again. */
+export function Fail({ onRetry }) {
+  const [busy, setBusy] = useState(false);
+  const retry = async () => { setBusy(true); await onRetry(); setBusy(false); };
+  if (busy) return <Loading />;
+  const cord = 'M80 160 C 96 160, 104 152, 118 152 C 142 152, 146 126, 128 126 C 110 126, 112 156, 140 156 L 180 156';
+  return (
+    <div className={cx('state')} role="alert">
+      <button type="button" aria-label="Попробовать снова" onClick={retry}>
+        <svg width="96" height="34" viewBox="104 112 190 66" aria-hidden="true" style={{ display: 'block' }}>
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={cord} stroke={INK} strokeWidth="10" /><path d={cord} stroke="#7A6690" strokeWidth="5" /></g>
+          <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+            <rect x="214" y="147" width="20" height="6" rx="3" fill="#D8D1C9" /><rect x="214" y="159" width="20" height="6" rx="3" fill="#D8D1C9" /><rect x="178" y="140" width="38" height="32" rx="8" fill="#D9C6EA" />
+            <rect x="246" y="112" width="40" height="56" rx="10" fill="#FFFDF8" /><circle cx="266" cy="146" r="13" fill="#F4EEE5" />
+          </g>
+          {[190, 197, 204].map((x) => <line key={x} x1={x} y1="148" x2={x} y2="164" stroke="#A48DB8" strokeWidth="2.5" strokeLinecap="round" />)}
+          {[139, 149].map((y) => <rect key={y} x="262" y={y} width="8" height="4" rx="2" fill={INK} />)}
+        </svg>
+      </button>
+      <p className={cx('b')} style={{ marginTop: 4 }}>Не получилось</p><p className={cx('s t2')}>Нажмите на вилку — попробуем снова</p>
+    </div>
+  );
+}
+/** What stands in the place of the numbers until they came; null when they are here. */
+export const waitingFor = (known, retry) => (!known ? <Loading /> : known.problem ? <Fail onRetry={retry} /> : null);
+/** What each button on the page does, or what a decision changes. */
+export const Will = ({ title = 'Что произойдёт', items }) => (
+  <div className={cx('card will')}><p className={cx('b')} style={{ marginBottom: 5 }}>{title}</p>{items.map(([key, text]) => <div key={key}><span className={cx('b')}>{key}</span><span className={cx('t2')}>{text}</span></div>)}</div>
+);
 export const Empty = ({ text = 'Здесь пока пусто' }) => (
   <div className={cx('state')}>
     <svg width="86.67" height="40" viewBox="273 0 156 72" aria-hidden="true"><Sleepers from={286} count={7} /><line x1="273" y1="57" x2="429" y2="57" stroke={INK} strokeWidth="2.5" /><Cart /></svg>

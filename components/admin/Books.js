@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/admin/api';
-import { BOOK_STATUS, number } from '../../lib/admin/labels';
+import { BOOK_STATUS, number, plural } from '../../lib/admin/labels';
 import { bookOf } from '../../lib/admin/shape';
 import { useAdmin, useBookSearch, useSaving } from '../../lib/admin/store';
 import { BookDrawer, DeleteBooks } from './BookEditor';
 import { Top } from './Shell';
 import { PickTable, usePicked } from './table';
-import { Badge, Button, Chips, Cover, Drawer, Empty, Field, Input, Loading, Select, cx } from './ui';
+import { Badge, Button, Chips, Cover, Drawer, Empty, Fail, Field, Input, Loading, Select, cx } from './ui';
 
 const Title = ({ book }) => <div className={cx('line')} style={{ gap: 12 }}><Cover src={book.cover} width={32} /><div style={{ minWidth: 0 }}><p className={cx('b nw')}>{book.title}</p><p className={cx('s t3 nw')}>{book.author}</p></div></div>;
 const COLUMNS = [
@@ -34,19 +34,25 @@ function MergeDrawer({ book, onClose, onPick }) {
   );
 }
 function GenreDrawer({ ids, onClose, onDone, reload }) {
-  const { genres } = useAdmin();
+  const { genres, book, genreName } = useAdmin();
   const [busy, run] = useSaving(reload);
   const [genre, setGenre] = useState(genres[0].key);
+  const losing = ids.map(book).filter((item) => item?.genres.some((one) => one !== genre));
   const save = async () => { if (await run('genre', 'POST', 'books/genre', { body: { ids, genre }, done: 'Изменили' })) onDone(); };
   return (
-    <Drawer title="Изменить жанр" pair onClose={onClose} footer={<><Button look="white" disabled={busy !== null} onClick={onClose}>Отмена</Button><Button busy={busy !== null} onClick={save}>Сохранить</Button></>}>
+    <Drawer title="Изменить жанр" pair onClose={onClose} footer={<><Button look="white" disabled={busy !== null} onClick={onClose}>Отмена</Button><Button busy={busy !== null} onClick={save}>{ids.length > 1 ? `Заменить у ${plural(ids.length, 'книги', 'книг', 'книг')}` : 'Заменить'}</Button></>}>
       <Field label="Жанр"><Select look="full" value={genre} onChange={setGenre} options={genres.map((item) => [item.key, item.name])} /></Field>
+      {losing.length > 0 && <div><p className={cx('c t3')} style={{ marginBottom: 8 }}>Эти жанры пропадут</p>{losing.map((item) => <div key={item.id} className={cx('mini')} style={{ justifyContent: 'space-between' }}><span className={cx('nw')} style={{ flexShrink: 0, maxWidth: '50%' }}>{item.title}</span><span className={cx('s was nw')}>{item.genres.filter((one) => one !== genre).map(genreName).join(', ')}</span></div>)}</div>}
+      <p className={cx('t2')}>{ids.length > 1 ? `У каждой из ${plural(ids.length, 'книги', 'книг', 'книг')}` : 'У книги'} останется один жанр: «{genreName(genre)}».</p>
+      <p className={cx('s t3')}>Вернуть можно в «Журнале» 30 дней</p>
     </Drawer>
   );
 }
 
 export default function Books({ path: [, id], open }) {
-  const { book, counts, keepBooks, pair, reloadBooks, say, can } = useAdmin();
+  const { book, counts, watchCounts, keepBooks, reloadBooks, say, can } = useAdmin();
+  useEffect(watchCounts, [watchCounts]);
+  const counted = (fact) => (counts ? number(counts[fact]) : undefined);
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('readers');
   const [drawer, setDrawer] = useState(null);
@@ -63,7 +69,7 @@ export default function Books({ path: [, id], open }) {
       keepBooks(items);
       setPage((now) => ({ ids: [...new Set([...(offset ? now.ids : []), ...items.map((item) => item.id)])], total, next }));
     } catch (error) {
-      if (turn === asked.current) { say(error.message); setPage((now) => ({ ids: [], total: 0, ...now, next: null })); }
+      if (turn === asked.current) { say(error.message); setPage((now) => (now?.ids ? { ...now, next: null } : { problem: true })); }
     }
   }, [filter, sort, keepBooks, say]);
   useEffect(() => { setPage(null); load(0); }, [load]);
@@ -76,7 +82,7 @@ export default function Books({ path: [, id], open }) {
   /** The same part of the list as it is now, so a saved change does not send the person back to the top. */
   const refresh = async () => {
     asked.current += 1;
-    const turn = asked.current, shown = page?.ids.length || 50;
+    const turn = asked.current, shown = page?.ids?.length || 50;
     const parts = await Promise.all(Array.from({ length: Math.ceil(shown / MOST) }, (_, index) => api('GET', `books?${new URLSearchParams({ filter, sort, offset: index * MOST, limit: Math.min(MOST, shown - index * MOST) })}`))).catch((error) => { say(error.message); return null; });
     if (!parts || turn !== asked.current) return;
     keepBooks(parts.flatMap((part) => part.items));
@@ -84,12 +90,12 @@ export default function Books({ path: [, id], open }) {
   };
   const reload = () => Promise.all([refresh(), reloadBooks()]);
   const [busy, run] = useSaving(reload);
-  const rows = page ? page.ids.map(book).filter(Boolean) : [];
+  const rows = page?.ids ? page.ids.map(book).filter(Boolean) : [];
   const picked = usePicked(rows);
   const chosen = rows.filter((item) => picked.ids.includes(item.id));
   const current = id === 'new' ? null : book(id);
   const close = () => { setDrawer(null); open('books'); };
-  const compare = (a, b) => open(`check/duplicates/${pair(a, b, 'Выбрали вручную')}`);
+  const compare = (a, b) => open(`check/duplicates/${a.id}_${b.id}`);
   const bulk = async (name, path, body, done) => { if (await run(name, 'POST', path, { body: { ids: picked.ids, ...body }, done })) picked.clear(); };
   const finish = () => { setDrawer(null); picked.clear(); };
   return (
@@ -108,14 +114,14 @@ export default function Books({ path: [, id], open }) {
               <Button look="white mid redText" disabled={busy !== null} onClick={() => setDrawer('delete')}>Удалить</Button>
             </div>
           ) : (
-            <Chips wide value={filter} onChange={setFilter} items={[['all', 'Все', number(counts.all)], ['catalog', 'Общий каталог'], ['private', 'Личные из импорта'], ['noCover', 'Без обложки', number(counts.no_cover)], ['noPages', 'Без страниц', number(counts.no_pages)], ['noText', 'Без описания', number(counts.no_text)], ['noAuthor', 'Без автора', number(counts.no_author)], ['noGenre', 'Без жанра', number(counts.no_genre)], ['noYear', 'Без года', number(counts.no_year)], ['noIsbn', 'Без ISBN', number(counts.no_isbn)], ['hidden', 'Скрытые']]}>
+            <Chips wide value={filter} onChange={setFilter} items={[['all', 'Все', counted('all')], ['catalog', 'Общий каталог'], ['private', 'Личные из импорта'], ['noCover', 'Без обложки', counted('no_cover')], ['noPages', 'Без страниц', counted('no_pages')], ['noText', 'Без описания', counted('no_text')], ['noAuthor', 'Без автора', counted('no_author')], ['noGenre', 'Без жанра', counted('no_genre')], ['noYear', 'Без года', counted('no_year')], ['noIsbn', 'Без ISBN', counted('no_isbn')], ['hidden', 'Скрытые']]}>
               <div className={cx('line')} style={{ marginLeft: 'auto' }}>
                 <Select look="mid" label="Порядок" value={sort} onChange={setSort} options={[['readers', 'Больше читателей'], ['title', 'По названию'], ['year', 'Сначала новые']]} />
                 {can('books') && <Button look="mid" onClick={() => open('books/new')}>＋ Книга</Button>}
               </div>
             </Chips>
           )}
-          {!page ? <Loading /> : rows.length ? <PickTable rows={rows} columns={COLUMNS} picked={picked} name={(item) => item.title} onOpen={(item) => open(`books/${item.id}`)} footer={`Показаны ${rows.length} из ${number(page.total)}`} /> : <Empty />}
+          {!page ? <Loading /> : page.problem ? <Fail onRetry={() => load(0)} /> : rows.length ? <PickTable rows={rows} columns={COLUMNS} picked={picked} name={(item) => item.title} onOpen={(item) => open(`books/${item.id}`)} footer={`Показаны ${rows.length} из ${number(page.total)}`} /> : <Empty />}
           {page?.next && <div ref={end}><Loading /></div>}
         </section>
       </div>
